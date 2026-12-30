@@ -52,9 +52,9 @@ label { display: grid; gap: 6px; font-weight: 500; }
 
 /* ---- door: sign in, then pick a table ---- */
 #door { position: relative; min-height: 100%; display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); align-items: center; gap: 40px; padding: 40px max(32px, 7vw); overflow: clip; }
-#emblem { position: absolute; z-index: -1; right: max(-190px, -9vw); top: 50%; width: min(860px, 66vw); aspect-ratio: 1; transform: translateY(-50%); display: grid; place-items: center; }
+#emblem { position: absolute; z-index: -1; right: max(-190px, -9vw); top: 50%; width: min(860px, 102vw - 510px); aspect-ratio: 1; transform: translateY(-50%); display: grid; place-items: center; }
 #emblem svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-#fan { position: relative; width: 170px; height: 238px; --cw: 170px; }
+#fan { position: relative; --cw: min(170px, 13.5vw); width: var(--cw); height: calc(var(--cw) * 1.4); }
 #fan .card { position: absolute; inset: 0 auto auto 0; transform-origin: 50% 125%; box-shadow: 0 0 0 1px #0003, 0 14px 30px #000a; }
 h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02em; }
 #hello { margin: 12px 0 30px; max-width: 40ch; font-size: 18px; color: var(--dim); text-wrap: pretty; }
@@ -65,7 +65,13 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 .games button { display: grid; justify-items: start; padding: 14px 16px 14px; text-align: left; font-size: 18px; background: var(--panel); }
 .games button:hover { background: #1e181f; border-color: var(--shell); }
 .games small { font-size: 14px; font-weight: 400; color: var(--dim); }
-.games .top { justify-self: stretch; height: 92px; margin-bottom: 12px; }
+.games .top { justify-self: stretch; height: 124px; margin: 6px 0 16px; --cw: 34px; }
+.games .top::before { box-shadow: inset 0 1px 0 #ffffff59, inset 0 -6px 12px #000c, 0 5px 10px #000a; }
+.games .top > .card, .games .stack { position: absolute; z-index: 1; left: var(--x); top: var(--y); transform: translate(-50%, -50%) rotate(var(--turn)); transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.games button:hover .top > .card:not(.back) { transform: translate(-50%, -66%) rotate(var(--turn)); }
+.games .card .full { display: none; } .games .card .mini { display: block; }
+.games .card.back { width: 22px; }
+.games .chip { width: 20px; height: 15px; } .games .chip + .chip { margin-bottom: -12px; }
 .codeRow { display: flex; gap: 10px; align-items: end; }
 .codeRow label { flex: 1; }
 .codeRow input { text-transform: uppercase; }
@@ -90,7 +96,7 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #table { position: relative; width: min(1180px, 100%); margin: 0 auto; }
 #felt { position: absolute; inset: 7% 4%; --r: 76px; --rail: 34px; }
 #felt.jade { --r: 260px; }
-#felt svg { position: absolute; z-index: 1; left: 50%; top: 50%; height: 74%; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: .2; }
+.top > svg { position: absolute; z-index: 1; left: 50%; top: 50%; height: 74%; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: .2; }
 .at { position: absolute; z-index: 2; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
 
 .T  { --x: 50%; --y: 10%; --bx: 50%; --by: 27%; }
@@ -247,7 +253,8 @@ th:last-child { text-align: right; }
   #door { grid-template-columns: minmax(0, 480px); justify-content: center; align-content: start; gap: 0; padding: 246px 22px 28px; }
   #emblem { right: 50%; top: -104px; width: 460px; transform: translateX(50%); }
   #emblem > svg { mask-image: linear-gradient(#000 56%, #0000 77%); }
-  #fan { width: 92px; height: 129px; --cw: 92px; top: 6px; }
+  #fan { --cw: 92px; top: 6px; }
+  .games .top { --cw: 27px; height: 104px; margin: 6px 2px 14px; } .games .card.back { width: 17px; }
   h1 { font-size: 54px; }
   #hello { margin: 6px 0 22px; font-size: 16px; }
   #bar { padding: 6px 10px; gap: 6px; }
@@ -255,7 +262,7 @@ th:last-child { text-align: right; }
   #bar button { padding: 6px 10px; font-size: 14px; }
   #felt { inset: 4% 3%; --r: 44px; --rail: 20px; }
   #felt.jade { --r: 120px; }
-  #felt svg { height: auto; width: 82%; }
+  #felt > svg { height: auto; width: 82%; }
   .seat { width: 96px; }
   .seat .hand { height: 40px; --cw: 36px; margin-bottom: -10px; }
   .card.count { place-items: start center; font-size: 18px; }
@@ -325,8 +332,8 @@ th:last-child { text-align: right; }
     <form id="lobbyForm" hidden>
       <button class="red" id="resume" value="resume" formnovalidate></button>
       <div class="games">
-        <button value="tienlen"><span class="top"></span>Tiến Lên<small>Mở bàn 2 đến 4 người</small></button>
-        <button value="poker"><span class="top jade"></span>Poker<small>Mở bàn 2 đến 8 người</small></button>
+        <button value="tienlen"><span class="top" aria-hidden="true"><svg><use href="#inlay"/></svg></span>Tiến Lên<small>Mở bàn 2 đến 4 người</small></button>
+        <button value="poker"><span class="top jade" aria-hidden="true"><svg><use href="#inlay"/></svg></span>Poker<small>Mở bàn 2 đến 8 người</small></button>
       </div>
       <div class="codeRow">
         <label>Mã bàn <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
@@ -561,7 +568,9 @@ const gameName = t => t.kind === 'poker' ? 'Poker' : 'Tiến Lên';
 
 function tile(t) {
   const plan = text('span', '', 'plan'), cap = text('span', '', 'cap');
-  plan.append(text('span', '', 'top' + (t.kind === 'poker' ? ' jade' : '')));
+  const cloth = text('span', '', 'top' + (t.kind === 'poker' ? ' jade' : ''));
+  cloth.innerHTML = '<svg><use href="#inlay"/></svg>';
+  plan.append(cloth);
   for (let i = 0; i < t.seats; i++) {
     const p = t.players.find(x => x.seat === i), dot = p ? avatar(p.name) : text('span', '', 'face free'), a = (i + (t.seats === 8 ? .5 : 0)) / t.seats * 2 * Math.PI;
     if (p) dot.className += (p.online && !p.left ? '' : ' off') + (p.id === t.turn ? ' now' : '');
@@ -982,6 +991,20 @@ addEventListener('hashchange', () => location.reload());
   e.style.transform = `rotate(${(i - 2) * 13}deg)`;
   $('fan').append(e);
 });
+// Both tables in the lobby are laid out mid-game: [card, or chips as a number, or null for a hidden hand; x; y; turn].
+const LAID = {
+  tienlen: [[null, 44, 7, 170], [null, 50, 5, 180], [null, 56, 7, 190], [null, 4, 39, 80], [null, 3, 51, 90], [null, 4, 63, 100], [null, 96, 39, -80], [null, 97, 51, -90], [null, 96, 63, -100],
+    ['9s', 25, 55, -14], ['Th', 37, 50, -7], ['Jc', 49, 48, 0], ['Qd', 61, 50, 7], ['Kh', 73, 55, 14]],
+  poker: [[null, 27, 7, 172], [null, 33, 6, 180], [null, 67, 6, 180], [null, 73, 7, 188], [null, 3, 44, 84], [null, 3, 58, 96], [null, 97, 44, -84], [null, 97, 58, -96],
+    ['As', 22, 47, 0], ['Kd', 36, 47, 0], ['Kc', 50, 47, 0], ['7h', 64, 47, 0], ['2s', 78, 47, 0], [1660, 43, 84, 0], [610, 57, 85, 0]],
+};
+for (const [game, things] of Object.entries(LAID)) for (const [what, x, y, turn] of things) {
+  const e = typeof what === 'number' ? chipStack(what) : card(what);
+  e.style.setProperty('--x', x + '%');
+  e.style.setProperty('--y', y + '%');
+  e.style.setProperty('--turn', turn + 'deg');
+  document.querySelector(`.games [value=${game}] .top`).append(e);
+}
 // Mother-of-pearl inlay: a lotus inside a ring of lozenges, the four suits at its heart. Each piece catches the light a little differently.
 const ring = (n, piece) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${360 / n * i})" opacity="${[1, .62, .84, .48, .72][i * 7 % 5]}">${piece(i)}</g>`).join('');
 // The drawing is a mask over one sheet of pearl, so its colours run across the whole emblem.
