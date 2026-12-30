@@ -1,4 +1,4 @@
--- Accounts and tables for Trải Chiếu. Browsers cannot read any of this: row level security is on with no
+-- Accounts and tables for Đắp Chiếu. Browsers cannot read any of this: row level security is on with no
 -- policies, and every function below can only be called by the "game" Edge Function.
 create table public.tc_rooms (
   code text primary key, kind text not null, version int not null default 1,

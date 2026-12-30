@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Trải Chiếu</title>
+<title>Đắp Chiếu</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23b0183c'/><path d='M16 5l9 11-9 11-9-11z' fill='%23e3c473'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -251,7 +251,7 @@ body.busy #act button { opacity: .6; pointer-events: none; }
 
 <main id="door" hidden>
   <div class="mat">
-    <h1>Trải Chiếu</h1>
+    <h1>Đắp Chiếu</h1>
     <div id="fan" aria-hidden="true"></div>
     <p id="hello"></p>
     <form id="authForm" hidden>
@@ -338,7 +338,7 @@ const SLOTS = [[], ['T'], ['L1', 'R1'], ['L2', 'T', 'R2'], ['L2', 'L1', 'R1', 'R
 const SUIT = { s: 'bích', h: 'cơ', d: 'rô', c: 'chuồn' };
 
 // Both values are public by design; the database only answers the server function, never the browser.
-const SUPABASE_URL = 'https://__REF__.supabase.co', SUPABASE_KEY = '__KEY__';
+const SUPABASE_URL = 'https://qcxlnzrhaqyuelcbpprg.supabase.co', SUPABASE_KEY = 'sb_publishable_JeIxJNDjuJuySl5iR1qlzA_JTTsYwX9';
 
 let room = location.hash.slice(1).toUpperCase();
 let user = null, S = null, turnKey = '', lastNote = '';
@@ -643,7 +643,7 @@ function render() {
   $('room').hidden = false;
   $('dock').className = tl ? 'tl' : '';
   document.body.classList.toggle('poker', !tl);
-  document.title = myTurn ? 'Tới lượt bạn!' : 'Trải Chiếu';
+  document.title = myTurn ? 'Tới lượt bạn!' : 'Đắp Chiếu';
   $('roomCode').textContent = `${tl ? 'Tiến Lên' : 'Poker'} ${S.code}`;
 
   $('seats').replaceChildren(...others.map((p, k) => el(`seat at ${SLOTS[others.length][k]}${flags(p)}`, hand(p), plate(p))),

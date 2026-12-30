@@ -1,5 +1,6 @@
 // Accounts, rooms and the turn clock. Nothing stays in memory between requests: each one loads the room,
 // catches up on any clock that ran out, applies the change and saves it only if nobody else saved first.
+import { Buffer } from 'node:buffer'; // not a global on Supabase, unlike Node
 import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { Game } from './poker.js';

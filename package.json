@@ -1,1 +1,1 @@
-{ "name": "trai-chieu", "private": true, "type": "module", "engines": { "node": ">=22.13" }, "scripts": { "test": "node --test" } }
+{ "name": "dap-chieu", "private": true, "type": "module", "engines": { "node": ">=22.13" }, "scripts": { "test": "node --test" } }
