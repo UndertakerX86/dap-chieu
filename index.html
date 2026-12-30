@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trải Chiếu</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23b0183c'/><path d='M16 5l9 11-9 11-9-11z' fill='%23e3c473'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<style>
+:root {
+  --ink: #2a1710; --red: #a81634; --green: #1a6644; --lamp: #ffd76a; --plate: #1d1310; --cream: #fff9ea;
+  --cw: 72px;
+  --grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 -.06'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+  --strands: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.005 .55' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .16 0 0 0 0 .03 0 0 0 1.5 -.45'/></filter><rect width='1200' height='240' filter='url(%23n)'/></svg>");
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+/* Clay floor tiles under the mat; dark planks under the poker table */
+body {
+  font: 400 16px/1.4 'Bricolage Grotesque', system-ui, sans-serif; color: var(--cream); background-color: #5e2c1c;
+  background-image: radial-gradient(ellipse at 50% 40%, #0000 25%, #0009), var(--grain),
+    linear-gradient(#2c120a 3px, #0000 0), linear-gradient(90deg, #2c120a 3px, #0000 0), linear-gradient(135deg, #8d4830, #743821);
+  background-size: auto, auto, 120px 120px, 120px 120px, 120px 120px; background-attachment: fixed;
+}
+body.poker {
+  background-color: #23140c;
+  background-image: radial-gradient(ellipse at 50% 40%, #0000 15%, #000b), var(--strands), linear-gradient(#120905 2px, #0000 0), linear-gradient(#53331f, #47290f);
+  background-size: auto, 1200px 240px, 100% 84px, auto;
+}
+button, input { font: inherit; color: inherit; }
+button {
+  min-height: 44px; padding: 8px 16px; border: 0; border-radius: 7px; font-weight: 650; cursor: pointer; touch-action: manipulation;
+  color: #fff; background: #3a2821; box-shadow: inset 0 1px 0 #ffffff30, inset 0 -2px 0 #00000059, 0 2px 4px #0006;
+}
+button:hover { filter: brightness(1.15); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+.red { background: var(--red); }
+.green { background: var(--green); }
+.link { min-height: 44px; padding: 0; background: none; box-shadow: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Woven sedge mat: long strands, a warp thread every few millimetres, dyed bands at the ends */
+.mat {
+  --bands: #8f1531 0 13px, #0000 0 19px, #1b5a3d 0 27px, #0000 0 32px, #8f1531 0 35px, #0000 0;
+  color: var(--ink); border-radius: 4px; background-color: #dfbd6c;
+  background-image: radial-gradient(ellipse at 50% 40%, #fff3c84d, #5a380f52), var(--strands),
+    repeating-linear-gradient(90deg, #6b47184d 0 1px, #fff2 1px 2px, #0000 0 11px), repeating-linear-gradient(0deg, #0000 0 3px, #7a541c40 0 4px),
+    linear-gradient(90deg, var(--bands)), linear-gradient(270deg, var(--bands));
+  box-shadow: 0 1px 0 #f7e2a6 inset, 0 -2px 0 #8f6a2b inset, 0 3px 0 #7d5a22, 0 14px 26px #000a;
+}
+
+/* ---- door: sign in, then pick a table ---- */
+#door { min-height: 100%; display: grid; place-items: center; padding: 20px; }
+#door .mat { width: min(900px, 100%); padding: 52px 76px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; }
+h1 { font-size: clamp(46px, 8vw, 80px); font-weight: 800; line-height: .95; letter-spacing: -.035em; color: #8f1531; }
+#hello { margin: 10px 0 20px; max-width: 40ch; font-size: 18px; }
+#fan { grid-row: 1 / 4; grid-column: 2; align-self: center; width: 250px; height: 250px; position: relative; --cw: 124px; }
+#fan .card { position: absolute; left: 62px; top: 26px; transform-origin: 50% 130%; }
+#door form { display: grid; gap: 14px; max-width: 420px; }
+label { display: grid; gap: 4px; font-weight: 650; }
+input:not([type=range]) { width: 100%; height: 48px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 7px; background: #fffdf6; color: var(--ink); }
+#door :focus-visible { outline-color: var(--ink); }
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.games button { padding: 14px 10px; font-size: 18px; }
+.games small { display: block; font-size: 14px; font-weight: 400; }
+.games [value=poker] { background: radial-gradient(#1f7a50, #0e4a30); }
+.codeRow { display: flex; gap: 10px; align-items: end; }
+.codeRow label { flex: 1; }
+.codeRow input { text-transform: uppercase; }
+.codeRow button { height: 48px; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+#doorError { min-height: 1.4em; font-weight: 650; color: #8f1531; }
+
+/* ---- admin ---- */
+dialog { width: min(620px, calc(100% - 24px)); max-height: 85dvh; margin: auto; padding: 20px; border: 0; border-radius: 10px; background: var(--cream); color: var(--ink); box-shadow: 0 20px 60px #000c; }
+dialog::backdrop { background: #000a; }
+dialog h2 { font-size: 26px; letter-spacing: -.02em; }
+dialog header { display: flex; justify-content: space-between; align-items: center; }
+dialog p { margin: 4px 0 12px; }
+#users form { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #2a171033; }
+#users b { display: block; overflow: hidden; text-overflow: ellipsis; }
+#users span { font-size: 14px; }
+#users input { height: 44px; text-align: right; }
+
+/* ---- room ---- */
+#room { overflow: clip; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+#bar > * { white-space: nowrap; }
+#bar strong { font-size: 20px; margin-right: auto; }
+#table { position: relative; width: min(1180px, 100%); margin: 0 auto; color: var(--ink); }
+.poker #table { color: var(--cream); }
+#table > .mat { position: absolute; inset: 8% 5%; }
+.poker #table > .mat, body:not(.poker) #oval { display: none; }
+#motif { position: absolute; left: 50%; top: 50%; width: min(62%, 560px); height: 78%; transform: translate(-50%, -50%); opacity: .3; }
+/* Padded leather rail, a strip of polished wood, then felt */
+#oval {
+  position: absolute; inset: 7% 4%; border-radius: 260px; background: linear-gradient(#5b3a2a, #2b1811 45%, #1b0e09);
+  box-shadow: inset 0 4px 5px #ffffff3d, inset 0 -8px 14px #000c, 0 26px 50px #000d;
+}
+#oval::before { content: ''; position: absolute; inset: 26px; border-radius: 234px; background: var(--strands), linear-gradient(#b5773e, #7a4820); box-shadow: 0 0 0 1px #000a, 0 -3px 6px #000a, inset 0 2px 1px #ffdca6a0; }
+#felt { position: absolute; inset: 36px; border-radius: 224px; background: var(--grain), radial-gradient(ellipse at 50% 38%, #2b9162, #12613e 55%, #083a25); box-shadow: inset 0 5px 16px #000c, inset 0 0 50px #0006; }
+#felt::after { content: ''; position: absolute; inset: 15% 12%; border-radius: 200px; border: 2px solid #f4e3b04d; }
+.at { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+
+.T  { --x: 50%; --y: 10%; --bx: 50%; --by: 27%; }
+.L1 { --x: 21%; --y: 12%; --bx: 28%; --by: 30%; }
+.R1 { --x: 79%; --y: 12%; --bx: 72%; --by: 30%; }
+.L2 { --x: 8%;  --y: 50%; --bx: 20%; --by: 50%; }
+.R2 { --x: 92%; --y: 50%; --bx: 80%; --by: 50%; }
+.L3 { --x: 21%; --y: 87%; --bx: 28%; --by: 68%; }
+.R3 { --x: 79%; --y: 87%; --bx: 72%; --by: 68%; }
+.me { --bx: 50%; --by: 87%; }
+#boardPos { --x: 50%; --y: 45%; display: flex; gap: 7px; }
+#centre { --x: 50%; --y: 69%; text-align: center; width: 38%; }
+#pot { font-size: 23px; font-weight: 800; line-height: 1.1; display: flex; justify-content: center; align-items: flex-end; gap: 8px; }
+#msg { font-weight: 600; text-wrap: balance; }
+#centre button { margin-top: 8px; }
+
+.seat { width: 148px; }
+.seat .hand { height: 56px; display: flex; justify-content: center; gap: 3px; --cw: 46px; margin-bottom: -6px; }
+.seat.out .hand { visibility: hidden; }
+.plate {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center;
+  padding: 5px 8px 7px; border-radius: 9px; line-height: 1.22; color: var(--cream);
+  background: linear-gradient(#35241d, #1a100c); box-shadow: inset 0 1px 0 #ffffff2e, 0 0 0 1px #000a, 0 5px 10px #0008;
+}
+.plate b, .plate span { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plate span { font-size: 14px; }
+.face { grid-row: 1 / 4; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 750; font-size: 18px; background: radial-gradient(circle at 35% 28%, hsl(var(--hue) 50% 58%), hsl(var(--hue) 50% 30%)); box-shadow: 0 0 0 2px #e8cf96, 0 2px 4px #000a; }
+.seat.out .plate, #me.out .hand { opacity: .7; }
+.turn .plate { outline: 3px solid var(--lamp); }
+.win .plate { background: linear-gradient(#bf2344, #7f0f27); }
+.clock { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--lamp); transform-origin: left; animation: drain linear forwards; }
+@keyframes drain { to { transform: scaleX(0); } }
+.dealer { position: absolute; right: -9px; bottom: -9px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #d9d2c0); color: var(--ink); font-size: 13px; font-weight: 800; line-height: 26px; text-align: center; box-shadow: 0 2px 0 #9b927c, 0 4px 6px #0009; }
+
+/* Clay chips, stacked by value */
+.bet { left: var(--bx); top: var(--by); display: flex; align-items: flex-end; gap: 6px; font-weight: 750; text-shadow: 0 1px 2px #000a; }
+.stack { display: flex; flex-direction: column-reverse; }
+.chip {
+  width: 28px; height: 22px; border-radius: 50%; flex: none;
+  background: radial-gradient(closest-side, var(--c) 52%, #ffffffb0 54% 60%, #0000 62%), repeating-conic-gradient(from 8deg, #f6f0e2 0 22deg, var(--c) 0 60deg);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--c), #000 45%), 0 5px 5px #0008;
+}
+.chip + .chip { margin-bottom: -18px; }
+
+.card {
+  position: relative; display: block; width: var(--cw); aspect-ratio: 5 / 7; min-height: 0; padding: 0; flex: none; overflow: hidden;
+  border-radius: calc(var(--cw) * .075); background: linear-gradient(155deg, #fff, #f3eee2); box-shadow: 0 0 0 1px #0000002e, 0 3px 6px #0007;
+}
+.card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card .mini, .seat .card .full { display: none; }
+.seat .card .mini { display: block; }
+.card.back { background: repeating-linear-gradient(45deg, #f2d9a259 0 1px, #0000 0 5px), repeating-linear-gradient(-45deg, #f2d9a259 0 1px, #0000 0 5px), radial-gradient(#b81f3d, #7d0f28); border: 3px solid #fbf7ec; }
+.card.slot { background: none; box-shadow: inset 0 0 0 2px #ffffff30; }
+.card.count { display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 22px; text-shadow: 0 1px 3px #000; }
+.card.new { animation: drop .3s ease-out; }
+@keyframes drop { from { transform: translateY(-70px) rotate(-9deg); opacity: 0; } }
+.many .card + .card { margin-left: calc(var(--cw) * -.52); }
+#boardPos.many { gap: 0; }
+.stale { opacity: .55; }
+
+/* ---- my side ---- */
+#dock { background: var(--grain), linear-gradient(#33211a, #1a100c); box-shadow: inset 0 2px 0 #ffffff24, 0 -6px 16px #0008; padding: 14px 16px max(12px, env(safe-area-inset-bottom)); }
+#dock > div { max-width: 1160px; margin: 0 auto; display: flex; gap: 24px; align-items: center; min-height: 112px; }
+#me { position: relative; display: flex; gap: 14px; align-items: center; }
+#me .hand { display: flex; gap: 6px; --cw: 80px; }
+#me .plate { width: 168px; }
+#me .plate b { font-size: 17px; }
+#act { flex: 1; display: grid; gap: 8px; justify-items: end; }
+#wait { font-weight: 600; }
+#moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(480px, 100%); }
+#moves button, #throws button, #act > button { min-height: 50px; font-size: 17px; padding: 6px 8px; }
+#size { display: flex; gap: 8px; align-items: center; width: min(480px, 100%); }
+#size input { flex: 1; min-width: 60px; height: 44px; accent-color: var(--lamp); }
+#size button { padding: 4px 10px; font-size: 15px; white-space: nowrap; }
+#throws { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+#mine { display: flex; justify-content: center; flex: 1; --cw: 78px; }
+#mine .card { transition: transform .12s; }
+#mine .card + .card { margin-left: -31px; }
+#mine .card[aria-pressed=true] { transform: translateY(-16px); box-shadow: 0 0 0 3px var(--lamp), 0 6px 10px #0009; }
+.tl #act { flex: 0 0 220px; justify-items: stretch; }
+#toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); padding: 10px 16px; border-radius: 7px; background: var(--cream); color: var(--ink); font-weight: 650; z-index: 5; box-shadow: 0 6px 20px #000a; }
+
+@media (max-width: 980px) { #mine { --cw: 66px; } #mine .card + .card { margin-left: -30px; } #dock > div { gap: 14px; } }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  :root { --cw: 46px; }
+  .card .full { display: none; }
+  .card .mini, #fan .card .full { display: block; }
+  #fan .card .mini { display: none; }
+  .mat {
+    background-image: radial-gradient(ellipse at 50% 40%, #fff3c84d, #5a380f52), var(--strands),
+      repeating-linear-gradient(90deg, #6b47184d 0 1px, #fff2 1px 2px, #0000 0 11px), repeating-linear-gradient(0deg, #0000 0 3px, #7a541c40 0 4px),
+      linear-gradient(180deg, var(--bands)), linear-gradient(0deg, var(--bands));
+  }
+  #door .mat { padding: 56px 22px; grid-template-columns: minmax(0, 1fr); }
+  #fan { grid-row: 1; grid-column: 1; justify-self: center; height: 130px; width: 180px; --cw: 72px; margin-bottom: 8px; }
+  #fan .card { left: 54px; top: 14px; }
+  #bar { padding: 6px 10px; gap: 6px; }
+  #bar strong { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #bar button { padding: 6px 10px; font-size: 14px; }
+  #table > .mat { inset: 5% 4%; }
+  #oval { inset: 4% 3%; border-radius: 120px; }
+  #oval::before { inset: 16px; border-radius: 104px; }
+  #felt { inset: 22px; border-radius: 98px; }
+  #felt::after { inset: 18% 14%; border-radius: 80px; }
+  .seat { width: 94px; }
+  .seat .hand { height: 40px; --cw: 36px; margin-bottom: -10px; }
+  .face { display: none; }
+  .plate { display: block; padding: 3px 7px 5px; text-align: center; }
+  .plate b, .plate span { display: block; }
+  .plate b { font-size: 14px; } .plate span { font-size: 13px; }
+  .T  { --y: 9%; --by: 23%; }
+  .L1 { --x: 14.5%; --y: 9%; --bx: 17%; --by: 23%; }
+  .R1 { --x: 85.5%; --y: 9%; --bx: 83%; --by: 23%; }
+  .L2 { --x: 14.5%; --y: 56%; --bx: 39%; --by: 68%; }
+  .R2 { --x: 85.5%; --y: 56%; --bx: 61%; --by: 68%; }
+  .L3 { --x: 14.5%; --y: 88%; --bx: 39%; --by: 80%; }
+  .R3 { --x: 85.5%; --y: 88%; --bx: 61%; --by: 80%; }
+  .me { --by: 93%; }
+  #boardPos { --y: 37%; gap: 4px; }
+  #centre { --y: 55%; width: 42%; font-size: 14px; }
+  #pot { font-size: 18px; }
+  .bet { font-size: 14px; gap: 4px; }
+  .chip { width: 22px; height: 17px; } .chip + .chip { margin-bottom: -14px; }
+  #dock { padding: 10px 10px max(10px, env(safe-area-inset-bottom)); }
+  #dock > div { flex-direction: column; align-items: stretch; gap: 10px; min-height: 192px; }
+  #me .hand { --cw: 50px; }
+  #me .plate { width: 130px; text-align: left; }
+  #act { justify-items: stretch; }
+  #moves, #size { width: 100%; }
+  .tl#dock > div { flex-flow: row wrap; align-items: center; gap: 12px 10px; }
+  #mine { order: -1; flex: 0 0 100%; flex-wrap: wrap; gap: 6px 4px; --cw: min(46px, calc((100vw - 48px) / 7)); }
+  #mine .card + .card { margin-left: 0; }
+  #mine .card[aria-pressed=true] { transform: translateY(-6px); }
+  .tl #me { flex: 0 0 118px; } .tl #me .plate { width: 118px; }
+  .tl #act { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .card.new { animation: none; } }
+</style>
+</head>
+<body>
+
+<main id="door" hidden>
+  <div class="mat">
+    <h1>Trải Chiếu</h1>
+    <div id="fan" aria-hidden="true"></div>
+    <p id="hello"></p>
+    <form id="authForm" hidden>
+      <label>Tên <input id="name" maxlength="16" autocomplete="username" required></label>
+      <label>Mật khẩu <input id="password" type="password" maxlength="200" required></label>
+      <button class="red" id="authGo"></button>
+      <button class="link" type="button" id="authSwap"></button>
+    </form>
+    <form id="lobbyForm" hidden>
+      <button class="red" id="resume" value="resume" formnovalidate></button>
+      <div class="games">
+        <button class="red" value="tienlen">Mở bàn Tiến Lên<small>2 đến 4 người</small></button>
+        <button value="poker">Mở bàn Poker<small>2 đến 8 người</small></button>
+      </div>
+      <div class="codeRow">
+        <label>Mã bàn <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
+        <button class="green" value="join">Vào bàn</button>
+      </div>
+      <div class="tools"><button class="link admin" type="button">Sửa chip</button><button class="link" type="button" id="logout">Đăng xuất</button></div>
+    </form>
+    <div id="doorError" role="alert"></div>
+  </div>
+</main>
+
+<dialog id="admin" aria-labelledby="adminTitle">
+  <header><h2 id="adminTitle">Sửa chip</h2><button id="adminClose">Đóng</button></header>
+  <p>Nhập số chip mới rồi bấm Lưu. Ai đang chơi dở ván thì chip đổi khi ván đó xong.</p>
+  <div id="users"></div>
+</dialog>
+
+<main id="room" hidden>
+  <header id="bar">
+    <strong id="roomCode"></strong>
+    <button class="admin">Sửa chip</button>
+    <button id="copy">Mời bạn</button>
+    <button id="leave">Rời bàn</button>
+  </header>
+  <section id="table" aria-label="Bàn chơi">
+    <div class="mat">
+      <svg id="motif" viewBox="0 0 200 100" preserveAspectRatio="none" fill="none" stroke-width="2" aria-hidden="true">
+        <g vector-effect="non-scaling-stroke"><path stroke="#b0183c" d="M100 2 198 50 100 98 2 50z"/><path stroke="#1a6644" stroke-dasharray="5 3" d="M100 9 184 50 100 91 16 50z"/><path stroke="#b0183c" d="M100 16 170 50 100 84 30 50z"/></g>
+      </svg>
+    </div>
+    <div id="oval"><div id="felt"></div></div>
+    <div id="boardPos" class="at" aria-label="Bài chung"></div>
+    <div id="centre" class="at">
+      <div id="pot" class="num"></div>
+      <div id="msg" aria-live="polite"></div>
+      <button id="start" class="red">Chia bài</button>
+    </div>
+    <div id="seats"></div>
+  </section>
+  <footer id="dock"><div>
+    <div id="me"></div>
+    <div id="mine" role="group" aria-label="Bài của bạn"></div>
+    <div id="act">
+      <div id="wait" aria-live="polite"></div>
+      <div id="size">
+        <input id="amount" type="range" aria-label="Mức tố">
+        <button data-pot=".5">½ pot</button><button data-pot="1">Pot</button><button data-pot="99999">Tất tay</button>
+      </div>
+      <div id="moves">
+        <button id="fold">Bỏ bài</button>
+        <button id="call" class="green num"></button>
+        <button id="raise" class="red num"></button>
+      </div>
+      <div id="throws">
+        <button id="pass">Bỏ lượt</button>
+        <button id="throw" class="red">Đánh</button>
+      </div>
+      <button id="back" class="green">Chơi tiếp</button>
+    </div>
+  </div></footer>
+</main>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('vi-VN');
+const el = (cls, ...kids) => { const e = document.createElement('div'); e.className = cls; e.append(...kids); return e; };
+const text = (tag, s, cls = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = s; return e; };
+const SLOTS = [[], ['T'], ['L1', 'R1'], ['L2', 'T', 'R2'], ['L2', 'L1', 'R1', 'R2'], ['L2', 'L1', 'T', 'R1', 'R2'],
+  ['L3', 'L2', 'L1', 'R1', 'R2', 'R3'], ['L3', 'L2', 'L1', 'T', 'R1', 'R2', 'R3']]; // clockwise from my left
+const SUIT = { s: 'bích', h: 'cơ', d: 'rô', c: 'chuồn' };
+
+let room = location.hash.slice(1).toUpperCase();
+let user = null, S = null, turnKey = '', lastNote = '';
+const picked = new Set();
+
+async function post(path, body) {
+  const r = await fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    .catch(() => { throw new Error('Không kết nối được máy chủ'); });
+  const data = await r.json().catch(() => ({ error: 'Máy chủ gặp lỗi' }));
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+let toastTimer;
+function toast(s) {
+  $('toast').textContent = s;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').hidden = true, 3000);
+}
+const send = (type, more) => post('act', { room, type, ...more }).catch(e => toast(e.message));
+
+// ---- door ----
+let registering = !localStorage.known;
+function showDoor(error = '') {
+  $('room').hidden = true;
+  $('door').hidden = false;
+  document.body.className = '';
+  $('doorError').textContent = error;
+  $('authForm').hidden = !!user;
+  $('lobbyForm').hidden = !user;
+  if (user) {
+    $('hello').textContent = `Chào ${user.name}, bạn có ${fmt(user.chips)} chip.`;
+    $('resume').hidden = !user.room;
+    $('resume').textContent = `Quay lại bàn ${user.room}`;
+    $('code').value = room === user.room ? '' : room;
+    showAdminButtons();
+    return;
+  }
+  $('hello').textContent = room ? `Bạn được mời vào bàn ${room}. ${registering ? 'Tạo tài khoản' : 'Đăng nhập'} để vào chơi.` : 'Tiến Lên và Poker với bạn bè. Chip chỉ để chơi vui.';
+  $('authGo').textContent = registering ? 'Đăng ký' : 'Đăng nhập';
+  $('authSwap').textContent = registering ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký';
+  $('password').autocomplete = registering ? 'new-password' : 'current-password';
+  $('password').minLength = registering ? 8 : 0;
+  $('name').focus();
+}
+const showAdminButtons = () => document.querySelectorAll('.admin').forEach(b => b.hidden = !user?.admin);
+$('authSwap').onclick = () => { registering = !registering; showDoor(); };
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  $('authGo').disabled = true;
+  try {
+    await post(registering ? 'register' : 'login', { name: $('name').value, password: $('password').value });
+    localStorage.known = 1;
+    registering = false;
+    $('password').value = '';
+    await start();
+  } catch (err) { $('doorError').textContent = err.message; }
+  $('authGo').disabled = false;
+};
+$('lobbyForm').onsubmit = async e => {
+  e.preventDefault();
+  // Enter picks the first button, but someone typing a code wants to join.
+  const want = document.activeElement === $('code') ? 'join' : e.submitter.value;
+  if (want === 'resume') room = user.room;
+  if (want === 'join') room = $('code').value.trim().toUpperCase();
+  try {
+    if (want === 'tienlen' || want === 'poker') ({ room } = await post('create', { game: want }));
+    await enter();
+  } catch (err) { $('doorError').textContent = err.message; }
+};
+$('logout').onclick = async () => { await post('logout', {}); location.href = '/'; };
+
+async function enter() {
+  await post('join', { room });
+  history.replaceState(null, '', '#' + room);
+  poll();
+}
+async function start() {
+  const r = await fetch('/api/me').catch(() => null);
+  if (!r) return showDoor('Không kết nối được máy chủ');
+  user = r.ok ? await r.json() : null;
+  if (!user || !room) return showDoor();
+  showAdminButtons();
+  await enter().catch(e => showDoor(e.message));
+}
+
+// ---- admin ----
+async function openAdmin() {
+  const r = await fetch('/api/admin/users'), { users, error } = await r.json();
+  if (!r.ok) return toast(error);
+  $('users').replaceChildren(...users.map(u => {
+    const row = document.createElement('form'), input = document.createElement('input'), who = document.createElement('div');
+    who.append(text('b', u.name), text('span', [u.admin && 'Admin', u.room ? `Đang ở bàn ${u.room}` : 'Không ở bàn nào'].filter(Boolean).join(', ')));
+    Object.assign(input, { type: 'number', min: 0, max: 1e9, step: 1, required: true, value: u.chips });
+    input.setAttribute('aria-label', 'Chip của ' + u.name);
+    const save = text('button', 'Lưu', 'green');
+    row.append(who, input, save);
+    row.onsubmit = async e => {
+      e.preventDefault();
+      save.disabled = true;
+      try { await post('admin/chips', { id: u.id, chips: +input.value }); save.textContent = 'Đã lưu'; }
+      catch (err) { alert(err.message); }
+      save.disabled = false;
+    };
+    input.oninput = () => save.textContent = 'Lưu';
+    return row;
+  }));
+  if (!$('admin').open) $('admin').showModal();
+}
+document.querySelectorAll('.admin').forEach(b => b.onclick = openAdmin);
+$('adminClose').onclick = () => $('admin').close();
+$('admin').onclose = () => { if ($('room').hidden) start(); };
+
+async function poll() {
+  for (let v = 0; ; v = S.v) {
+    let r, data;
+    try {
+      r = await fetch(`/api/state?room=${encodeURIComponent(room)}&v=${v}`);
+      data = await r.json();
+      if (r.status >= 500) throw 0;
+    } catch {
+      toast('Mất kết nối, đang thử lại');
+      await new Promise(ok => setTimeout(ok, 1500));
+      S ??= { v: 0 };
+      continue;
+    }
+    if (!r.ok) { // signed out, removed from the table, or the table closed
+      room = '';
+      history.replaceState(null, '', '/');
+      await start();
+      return $('doorError').textContent = data.error;
+    }
+    S = data;
+    render();
+  }
+}
+
+// ---- table ----
+// Card faces are drawn here: corner index and pips for the big ones, a jumbo index for small ones.
+const PIP = {
+  h: 'M10 18.5C3 12 1 9 1 6a4.5 4.5 0 0 1 9-1.5A4.5 4.5 0 0 1 19 6c0 3-2 6-9 12.5z',
+  d: 'M10 .5Q13.5 6 18 10 13.5 14 10 19.5 6.5 14 2 10 6.5 6 10 .5z',
+  s: 'M10 1C13 5.5 19 8 19 12.5a4.2 4.2 0 0 1-7.6 2.4Q11.6 18 14 19.3H6Q8.4 18 8.6 14.9A4.2 4.2 0 0 1 1 12.5C1 8 7 5.5 10 1z',
+  c: 'M10 .8a4.3 4.3 0 0 1 3.6 6.7 4.4 4.4 0 1 1-2.3 7.5Q11.6 18 14 19.3H6Q8.4 18 8.7 15a4.4 4.4 0 1 1-2.3-7.5A4.3 4.3 0 0 1 10 .8z',
+};
+const L = 33, C = 50, R = 67;
+const LAYOUT = {
+  2: [[C, 28], [C, 112]], 3: [[C, 28], [C, 70], [C, 112]], 4: [[L, 28], [R, 28], [L, 112], [R, 112]],
+  5: [[L, 28], [R, 28], [C, 70], [L, 112], [R, 112]], 6: [[L, 28], [R, 28], [L, 70], [R, 70], [L, 112], [R, 112]],
+  7: [[L, 28], [R, 28], [C, 49], [L, 70], [R, 70], [L, 112], [R, 112]],
+  8: [[L, 28], [R, 28], [C, 49], [L, 70], [R, 70], [C, 91], [L, 112], [R, 112]],
+  9: [[L, 28], [R, 28], [L, 56], [R, 56], [C, 70], [L, 84], [R, 84], [L, 112], [R, 112]],
+  T: [[L, 28], [R, 28], [C, 42], [L, 56], [R, 56], [L, 84], [R, 84], [C, 98], [L, 112], [R, 112]],
+};
+const twice = g => `${g}<g transform="rotate(180 50 70)">${g}</g>`;
+function court(r, s, pip) {
+  const [robe, trim] = 'hd'.includes(s) ? ['#c21f32', '#1f3f86'] : ['#1f3f86', '#c21f32'], gold = '#e7b53a', line = 'stroke="#20130d" stroke-width=".9"';
+  const hair = { K: '#c9a46a', Q: '#5a3218', J: '#a8682c' }[r];
+  const hat = {
+    K: `<path fill="${gold}" ${line} d="M38 31 35 17l8 6 7-9 7 9 8-6-3 14z"/><path fill="${robe}" d="M39 28h22v3H39z"/>`,
+    Q: `<path fill="${gold}" ${line} d="M40 30l-2-9 6 4 6-7 6 7 6-4-2 9z"/><circle cx="50" cy="18" r="2" fill="${robe}"/>`,
+    J: `<path fill="${robe}" ${line} d="M37 30q-1-11 13-12 15 0 13 12z"/><path fill="none" stroke="${gold}" stroke-width="2.2" d="M60 20q7-6 9 3"/>`,
+  }[r];
+  const extra = {
+    K: `<path fill="${hair}" ${line} d="M42.500 41q1 12 7.500 13 6.500-1 7.500-13-3 3-7.500 3t-7.500-3z"/>`,
+    Q: '', J: `<path fill="none" stroke="${hair}" stroke-width="1.500" d="M46 43.500q4-2 8 0"/>`,
+  }[r];
+  const half = `
+    <path fill="${robe}" ${line} d="M22 70V60q5-10 18-12l10 8 10-8q13 2 18 12v10z"/>
+    <path fill="${trim}" d="M22 70v-7l14-13 5-1 3 21zM78 70v-7L64 50l-5-1-3 21z"/>
+    <path fill="none" stroke="${gold}" stroke-width="1.300" d="M26 70v-8M30 70V58M34 70V55M74 70v-8M70 70V58M66 70V55"/>
+    <path fill="${gold}" ${line} d="M40 48l10 9 10-9 3 3-10 19h-6L37 51z"/><circle cx="50" cy="62" r="2.200" fill="${trim}"/>
+    <path fill="${hair}" ${line} d="${r === 'Q' ? 'M39 31q-4 14 0 20h22q4-6 0-20z' : 'M40 30q-3 8-1 14h22q2-6-1-14z'}"/>
+    <ellipse cx="50" cy="38" rx="7.800" ry="9.500" fill="#f8dfc4" ${line}/>
+    <path fill="none" ${line} d="M44.500 35.500h3.500M52 35.500h3.500M50 36v4.500l-1.300.6"/><path stroke="#b3283a" stroke-width="1.300" d="M48 43.800h4"/>
+    ${extra}${hat}${pip(30, 26, 11)}`;
+  return `<rect x="21" y="13" width="58" height="114" rx="1.500" fill="#fff6dc" stroke="#1f3f86" stroke-width="1.200"/>${twice(half)}<path stroke="${gold}" stroke-width="1.600" d="M22 70h56"/>`;
+}
+const faces = {};
+function face(c) {
+  if (faces[c]) return faces[c];
+  const [r, s] = c, ink = 'hd'.includes(s) ? '#c4122f' : '#17120f', label = r === 'T' ? '10' : r;
+  const pip = (x, y, size, turn = 0) => `<path fill="${ink}" transform="translate(${x} ${y}) rotate(${turn}) scale(${size / 20}) translate(-10 -10)" d="${PIP[s]}"/>`;
+  const index = (x, y, size) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="750" text-anchor="middle" fill="${ink}"${r === 'T' ? ` letter-spacing="${-size * .09}"` : ''}>${label}</text>`;
+  const middle = r === 'A' ? pip(50, 70, s === 's' ? 52 : 40) : LAYOUT[r] ? LAYOUT[r].map(([x, y]) => pip(x, y, 18, y > 70 ? 180 : 0)).join('') : court(r, s, pip);
+  return faces[c] = `<svg class="full" viewBox="0 0 100 140" aria-hidden="true">${middle}${twice(index(11, 22, 22) + pip(11, 33, 14))}</svg>
+    <svg class="mini" viewBox="0 0 100 140" aria-hidden="true">${index(r === 'T' ? 38 : 32, 58, 62)}${pip(62, 98, 58)}</svg>`;
+}
+const cardName = c => `${c[0] === 'T' ? '10' : c[0]} ${SUIT[c[1]]}`;
+function card(c, tag = 'div') {
+  const e = document.createElement(tag);
+  e.className = c ? 'card' : 'card back';
+  if (!c) return e;
+  e.innerHTML = face(c); // built only from the card code, never from user text
+  if (tag === 'div') e.setAttribute('role', 'img');
+  e.setAttribute('aria-label', cardName(c));
+  return e;
+}
+const CHIPS = [[1000, '#b8862b'], [500, '#5b2a86'], [100, '#26211f'], [50, '#1c4f9c'], [10, '#a81f2e'], [1, '#6f7d78']];
+function chipStack(amount) {
+  const s = el('stack');
+  for (const [value, color] of CHIPS) for (; amount >= value && s.children.length < 7; amount -= value) {
+    const c = el('chip');
+    c.style.setProperty('--c', color);
+    s.append(c);
+  }
+  return s;
+}
+
+function plate(p) {
+  const money = !p.won ? '' : S.kind === 'poker' ? `Thắng ${fmt(p.won)}` : (p.won > 0 ? '+' : '−') + fmt(Math.abs(p.won));
+  const status = p.handName || [p.place, money].filter(Boolean).join(' ') || p.last || (p.sitOut ? 'Đang nghỉ' : !p.online ? 'Mất mạng' : '');
+  const avatar = text('div', [...p.name][0].toUpperCase(), 'face');
+  avatar.style.setProperty('--hue', [...p.name].reduce((n, ch) => n * 31 + ch.codePointAt(0) & 1023, 7) % 360);
+  avatar.setAttribute('aria-hidden', true);
+  const box = el('plate', avatar, text('b', p.name), text('span', fmt(p.stack) + ' chip', 'num'), text('span', status || '\u00a0'));
+  if (S.turn === p.id) {
+    const clock = el('clock');
+    clock.style.animationDuration = S.turnMs + 'ms';
+    clock.style.animationDelay = S.msLeft - S.turnMs + 'ms';
+    box.append(clock);
+  }
+  const wrap = el('', box);
+  wrap.style.position = 'relative';
+  if (S.button === p.seat && p.dealt) wrap.append(el('dealer', 'D'));
+  return wrap;
+}
+const flags = p => (p.out ? ' out' : '') + (S.turn === p.id ? ' turn' : '') + ((S.kind === 'poker' ? p.won : S.phase === 'done' && p.place === 'Nhất') ? ' win' : '');
+function hand(p) {
+  if (S.kind === 'poker') return el('hand', ...(p.dealt ? p.cards ?? [null, null] : []).map(c => card(c)));
+  const back = card(null);
+  back.classList.add('count');
+  back.textContent = p.count;
+  back.setAttribute('aria-label', `Còn ${p.count} lá`);
+  return el('hand', ...(p.count ? [back] : []));
+}
+const nameOf = id => id === S.you ? 'Bạn' : S.players.find(p => p.id === id)?.name ?? 'Người vừa rời bàn';
+
+// Redraws the mat only when its cards change, so only new ones animate.
+function showBoard(cards, slots) {
+  const board = $('boardPos'), key = S.kind + slots + cards.join();
+  if (board.dataset.key === key) return;
+  const old = (board.dataset.cards || '').split(',');
+  board.replaceChildren(...Array.from({ length: Math.max(slots, cards.length) }, (_, n) => {
+    if (!cards[n]) return el('card slot');
+    const c = card(cards[n]);
+    if (old[n] !== cards[n]) c.classList.add('new');
+    return c;
+  }));
+  Object.assign(board.dataset, { key, cards: cards.join() });
+}
+
+function render() {
+  const me = S.players.find(p => p.id === S.you), myTurn = S.turn === S.you, tl = S.kind === 'tienlen';
+  const i = S.players.indexOf(me);
+  const others = [...S.players.slice(i + 1), ...S.players.slice(0, i)];
+  const inHand = S.phase === 'playing' || S.phase === 'runout';
+  $('door').hidden = true;
+  $('room').hidden = false;
+  $('dock').className = tl ? 'tl' : '';
+  document.body.className = S.kind;
+  document.title = myTurn ? 'Tới lượt bạn!' : 'Trải Chiếu';
+  $('roomCode').textContent = `${tl ? 'Tiến Lên' : 'Poker'} ${S.code}`;
+
+  $('seats').replaceChildren(...others.map((p, k) => el(`seat at ${SLOTS[others.length][k]}${flags(p)}`, hand(p), plate(p))),
+    ...S.players.filter(p => p.bet).map(p => el('bet at num ' + (p === me ? 'me' : SLOTS[others.length][others.indexOf(p)]), chipStack(p.bet), fmt(p.bet))));
+  $('me').className = flags(me);
+  $('me').replaceChildren(...(!tl && me.dealt ? [hand(me)] : []), plate(me));
+  $('start').hidden = !S.canStart;
+  $('boardPos').hidden = S.phase === 'idle';
+  $('mine').hidden = !tl;
+  const mat = tl ? tienLen(me, myTurn) : poker(myTurn);
+  $('msg').textContent = S.phase !== 'idle' ? mat
+    : S.canStart ? `${S.players.length} người đã ngồi vào chiếu`
+    : S.players.length < 2 ? 'Bấm "Mời bạn" để lấy link gửi cho bạn bè' : 'Chờ đủ 2 người có chip để chia bài';
+
+  const broke = !me.stack && S.phase !== 'done' && !(inHand && me.dealt && (tl ? me.count : !me.out));
+  $('back').hidden = !me.sitOut;
+  $('wait').hidden = myTurn && !S.options.onlyChop;
+  $('wait').textContent = me.sitOut ? 'Bạn hết giờ nên đang được cho nghỉ' : broke ? 'Bạn đã hết chip, nhờ admin cộng thêm'
+    : myTurn ? 'Bạn có thể chặt bằng 4 đôi thông'
+    : inHand && !me.dealt ? 'Bạn sẽ được chia bài ở ván sau'
+    : S.turn ? `Đang chờ ${nameOf(S.turn)}` : S.phase === 'runout' ? 'Tất tay, lật bài chung'
+    : S.phase === 'done' ? 'Sắp sang ván mới' : tl ? `Mức cược ${S.stake}` : `Mức cược mù ${S.blinds.join('/')}`;
+}
+
+function poker(myTurn) {
+  $('boardPos').className = 'at';
+  showBoard(S.board, 5);
+  $('pot').replaceChildren(...(S.phase === 'idle' ? [] : [chipStack(S.pot), 'Pot ' + fmt(S.pot)]));
+  const o = S.options;
+  $('throws').hidden = true;
+  $('moves').hidden = !myTurn;
+  $('size').hidden = !myTurn || !o.canRaise || o.minTo === o.maxTo;
+  if (myTurn) {
+    const key = [S.pot, S.currentBet, S.board.length].join();
+    if (key !== turnKey) { // do not move the slider when someone merely joins
+      turnKey = key;
+      Object.assign($('amount'), { min: o.minTo, max: o.maxTo, step: 1, value: o.minTo });
+    }
+    $('call').textContent = o.toCall ? `Theo ${fmt(o.toCall)}` : 'Xem bài';
+    $('raise').hidden = !o.canRaise;
+    showAmount();
+  } else turnKey = '';
+  return S.phase !== 'done' ? '' : S.players.filter(p => p.won)
+    .map(p => `${p.name} thắng ${fmt(p.won)}${p.handName ? ` với ${p.handName}` : ''}`).join('. ');
+}
+
+function tienLen(me, myTurn) {
+  $('moves').hidden = $('size').hidden = true;
+  $('throws').hidden = !myTurn;
+  $('pass').disabled = !S.options?.canPass;
+  $('boardPos').className = 'at' + (S.pile?.cards.length > 4 ? ' many' : '') + (S.open || S.phase === 'done' ? '' : ' stale');
+  showBoard(S.pile?.cards ?? [], 0);
+
+  for (const c of picked) if (!me.cards.includes(c)) picked.delete(c);
+  if ($('mine').dataset.cards !== me.cards.join()) {
+    $('mine').dataset.cards = me.cards.join();
+    $('mine').replaceChildren(...me.cards.map(c => {
+      const b = card(c, 'button');
+      b.setAttribute('aria-pressed', picked.has(c));
+      b.onclick = () => {
+        if (!picked.delete(c)) picked.add(c);
+        b.setAttribute('aria-pressed', picked.has(c));
+        $('throw').disabled = !picked.size;
+      };
+      return b;
+    }));
+  }
+  $('throw').disabled = !picked.size;
+
+  const first = S.players.find(p => p.place === 'Nhất');
+  $('pot').textContent = S.phase === 'done' && first ? `${first.name} về nhất` : '';
+  if (S.phase === 'done') return S.note;
+  if (S.note !== lastNote && S.note) toast(S.note);
+  lastNote = S.note;
+  if (S.open) return `${nameOf(S.pile.by)} đánh`;
+  if (S.options?.mustPlay) return `Bạn ra bài, phải có lá ${cardName(S.options.mustPlay)}`;
+  return S.turn ? `${nameOf(S.turn)} được ra bài` : '';
+}
+
+function showAmount() {
+  const n = +$('amount').value;
+  $('raise').textContent = n === S.options.maxTo ? `Tất tay ${fmt(n)}` : `${S.currentBet ? 'Tố lên' : 'Cược'} ${fmt(n)}`;
+}
+$('amount').oninput = () => {
+  const a = $('amount'), n = +a.value; // round to the small blind, but keep both ends reachable
+  if (n > +a.min && n < +a.max) a.value = Math.max(+a.min, Math.round(n / S.blinds[0]) * S.blinds[0]);
+  showAmount();
+};
+for (const b of document.querySelectorAll('[data-pot]')) b.onclick = () => {
+  $('amount').value = Math.round(S.currentBet + b.dataset.pot * (S.pot + S.options.toCall));
+  showAmount();
+};
+$('fold').onclick = () => send('fold');
+$('call').onclick = () => send(S.options.toCall ? 'call' : 'check');
+$('raise').onclick = () => send('raise', { amount: +$('amount').value });
+$('pass').onclick = () => send('pass');
+$('throw').onclick = () => send('play', { cards: [...picked] });
+$('start').onclick = () => send('start');
+$('back').onclick = () => send('back');
+$('leave').onclick = async () => {
+  if (!confirm('Rời bàn? Nếu đang chơi dở ván, bạn bị tính thua ván này.')) return;
+  await send('leave');
+  location.href = '/';
+};
+$('copy').onclick = async () => {
+  const link = `${S.share ?? location.origin}/#${room}`;
+  try { await navigator.clipboard.writeText(link); toast('Đã chép link mời'); }
+  catch { prompt('Chép link này gửi cho bạn bè:', link); } // clipboard needs https or localhost
+};
+addEventListener('hashchange', () => location.reload());
+
+['Ts', 'Jd', 'Qc', 'Kh', 'As'].forEach((c, i) => {
+  const e = card(c);
+  e.style.transform = `rotate(${(i - 2) * 13}deg)`;
+  $('fan').append(e);
+});
+start();
+</script>
+</body>
+</html>
