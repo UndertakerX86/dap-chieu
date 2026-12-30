@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TienLen, parse, beats, instantWin } from './tienlen.js';
+import { TienLen, parse, beats, instantWin } from './supabase/functions/game/tienlen.js';
 
 const set = s => parse(s.split(' '));
 const wins = (a, b) => beats(set(a), set(b));

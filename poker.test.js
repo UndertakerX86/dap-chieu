@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, evaluate, compare } from './poker.js';
+import { Game, evaluate, compare } from './supabase/functions/game/poker.js';
 
 const hand = s => evaluate(s.split(' '));
 const table = (...stacks) => {
