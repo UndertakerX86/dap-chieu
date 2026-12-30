@@ -38,6 +38,7 @@ function fakeDb(clock) {
       if (a.p_delete) { rooms.delete(a.p_code); for (const u of users) if (u.room === a.p_code) u.room = null; }
       return 'ok';
     },
+    tc_rooms_list: () => [...rooms.keys()],
     tc_users_list: () => users.map(({ password, key, seen, ...u }) => u),
     tc_set_chips({ p_id, p_chips }) { const u = users[p_id - 1]; if (u) u.chips = p_chips; return !!u; },
   };
@@ -202,4 +203,60 @@ test('playing a 7 after a time-out never throws the 2 as well', async () => {
   v = await an('state', { room });
   assert.deepEqual(me(v).cards, ['2h'], 'the 2 stays in hand');
   assert.equal(me(v).sitOut, false);
+});
+
+test('admin controls: pause, resume, kick, close, and never any cards', async () => {
+  const w = world(), boss = await w.user('Boss'), an = await w.user('An'), binh = await w.user('Binh');
+  const { room } = await an('create', { game: 'poker' });
+  await binh('join', { room });
+  await an('act', { room, type: 'start' });
+  const table = async () => (await boss('tables')).tables[0];
+  const control = (type, more) => boss('control', { room, type, ...more });
+  for (const action of ['tables', 'control']) assert.equal((await an(action, { room, type: 'close' })).status, 403);
+  assert.equal((await control('constructor')).status, 400);
+
+  const seen = await table();
+  assert.deepEqual([seen.code, seen.pot, seen.players.map(p => p.change)], [room, 30, [-10, -20]]);
+  assert.ok(!/cards|deck|board/.test(JSON.stringify(seen)));
+
+  w.now += 10_000;
+  assert.equal((await control('pause')).status, 200);
+  w.now += 5 * 60_000;
+  let v = await an('state', { room });
+  assert.deepEqual([v.paused, v.msLeft, v.phase, v.turn], [true, null, 'playing', v.you], 'the clock stands still');
+  assert.equal((await an('act', { room, type: 'fold' })).status, 409);
+  await control('resume');
+  v = await an('state', { room });
+  assert.equal(v.msLeft, 20_000, 'the turn goes on with the time it had');
+
+  await control('kick', { id: 2 });
+  assert.equal((await control('kick', { id: 2 })).status, 404);
+  assert.equal((await an('state', { room })).status, 403);
+  assert.deepEqual([(await an('me')).chips, (await binh('me')).chips], [9990, 10010], 'removed mid-hand counts as folding');
+
+  await an('join', { room });
+  w.now += 10_000;
+  await binh('state', { room });
+  await an('state', { room });
+  assert.equal((await table()).phase, 'playing');
+  await control('close');
+  assert.equal((await binh('state', { room })).status, 404);
+  assert.deepEqual([(await an('me')).chips, (await binh('me')).chips], [9990, 10010], 'an unfinished hand is refunded');
+  assert.deepEqual([(await table()), (await an('me')).room], [undefined, null]);
+  assert.equal((await an('create', { game: 'tienlen' })).status, 200);
+});
+
+test('leaving a paused table still pays out and does not start the clock', async () => {
+  const w = world(), boss = await w.user('Boss'), an = await w.user('An'), binh = await w.user('Binh');
+  const { room } = await an('create', { game: 'poker' });
+  await binh('join', { room });
+  await an('act', { room, type: 'start' });
+  await boss('control', { room, type: 'pause' });
+  await an('act', { room, type: 'leave' });
+  assert.equal((await an('me')).chips + (await binh('me')).chips, 20000);
+  w.now += 60_000;
+  assert.equal((await binh('state', { room })).phase, 'done');
+  await boss('control', { room, type: 'resume' });
+  w.now += 60_000;
+  assert.equal((await binh('state', { room })).phase, 'idle');
 });

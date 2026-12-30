@@ -62,7 +62,7 @@ function newRoom(kind) {
   const Rules = GAMES.get(kind);
   if (!Rules) throw new HttpError(400, 'Chọn game để mở bàn');
   const code = Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[randomInt(32)]).join('');
-  return { code, kind, version: 0, deadline: null, game: new Rules(), members: {}, running: false, seq: 0 };
+  return { code, kind, version: 0, deadline: null, game: new Rules(), members: {}, running: false, seq: 0, paused: null };
 }
 
 function openRoom({ room: row, seated }, now) {
@@ -78,13 +78,19 @@ function openRoom({ room: row, seated }, now) {
   return room;
 }
 
+// While an admin holds the table, `paused` keeps the milliseconds left and there is no deadline.
+function setClock(room, now, ms) {
+  if (room.paused == null) room.deadline = now + ms;
+  else room.paused = ms;
+}
+
 // Call after any change to the game: restarts the clock if it moved on, and pays out a finished hand.
 function sync(room, now) {
   const g = room.game;
   room.dirty = true;
   if (room.seq === g.seq) return;
   room.seq = g.seq;
-  room.deadline = now + { playing: g.turn?.sitOut ? AWAY_TURN_MS : TURN_MS, runout: 1300, done: g.restMs }[g.phase];
+  setClock(room, now, { playing: g.turn?.sitOut ? AWAY_TURN_MS : TURN_MS, runout: 1300, done: g.restMs }[g.phase]);
   if (g.phase !== 'done') return;
   // Only the difference is saved, so chips an admin gave during the hand are kept.
   for (const p of g.players) {
@@ -126,6 +132,7 @@ function leave(room, userId, now) {
 // There is no server ticking between requests, so whoever asks next plays out the time that has passed.
 function catchUp(room, now) {
   const g = room.game;
+  if (room.paused != null) return;
   for (const [id, p] of Object.entries(room.members)) if (!room.gone && now - p.seen > GONE_MS) leave(room, id, now);
   for (let n = 0; !room.gone && room.deadline && now >= room.deadline && n < 1000; n++) {
     const at = room.deadline;
@@ -158,6 +165,7 @@ function act(room, user, { type, amount, cards }, now) {
   const me = room.members[user.id], g = room.game;
   if (!me) throw new HttpError(403, 'Bạn chưa vào bàn này');
   if (type === 'leave') return leave(room, user.id, now);
+  if (room.paused != null) throw new HttpError(409, 'Admin đang tạm dừng bàn này');
   if (type === 'start') {
     if (room.running) return;
     if (ready(room).length < 2) throw new HttpError(400, 'Cần ít nhất 2 người để chia bài');
@@ -172,13 +180,49 @@ function act(room, user, { type, amount, cards }, now) {
   sync(room, now);
 }
 
+// What an admin may do to any table, seated there or not.
+const controls = {
+  pause(room, body, now) {
+    if (room.paused != null) return;
+    room.paused = room.deadline ? Math.max(1, room.deadline - now) : 0;
+    room.deadline = null;
+  },
+  resume(room, body, now) {
+    if (room.paused == null) return;
+    room.deadline = room.paused ? now + room.paused : null;
+    room.paused = null;
+  },
+  kick(room, { id }, now) {
+    if (!Object.hasOwn(room.members, id)) throw new HttpError(404, 'Người này không còn ở bàn');
+    leave(room, id, now);
+  },
+  // An unfinished hand is called off: nothing was banked yet, so everyone keeps the chips they came with.
+  close(room) {
+    room.release.push(...room.game.players.map(p => p.user));
+    room.gone = true;
+  },
+};
+
+// The admin's overview. No cards: the admin plays too.
+function overview(room, user, now) {
+  const g = room.game;
+  return {
+    code: room.code, kind: room.kind, seats: g.constructor.seats, phase: g.phase, paused: room.paused != null,
+    msLeft: room.deadline ? Math.max(0, room.deadline - now) : null, turnMs: TURN_MS, turn: g.turn?.user ?? null, pot: g.pot ?? null,
+    players: g.players.map(p => ({
+      id: p.user, name: p.name, seat: p.seat, stack: p.stack, change: p.bought == null ? null : p.stack - p.bought,
+      online: p.online, sitOut: p.sitOut, left: !!p.left, last: p.last,
+    })),
+  };
+}
+
 function view(room, user, now) {
   const g = room.game, me = room.members[user.id];
   if (!me) return {};
   return {
     v: room.version, code: room.code, kind: room.kind, you: me.id,
-    phase: g.phase, turn: g.turn?.id ?? null, msLeft: room.deadline ? Math.max(0, room.deadline - now) : null, turnMs: TURN_MS,
-    canStart: !room.running && ready(room).length >= 2, ...g.view(me),
+    phase: g.phase, turn: g.turn?.id ?? null, msLeft: room.deadline ? Math.max(0, room.deadline - now) : null, turnMs: TURN_MS, paused: room.paused != null,
+    canStart: !room.running && room.paused == null && ready(room).length >= 2, ...g.view(me),
     players: g.players.map(p => ({
       id: p.id, seat: p.seat, name: p.name, stack: p.stack, last: p.last, won: p.won, sitOut: p.sitOut, online: p.online,
       ...g.viewPlayer(p, me),
@@ -198,10 +242,10 @@ export function makeGame(db, clock = Date.now) {
   }
 
   async function save(room) {
-    const { game, members, running, seq } = room;
+    const { game, members, running, seq, paused } = room;
     try {
       return await db('tc_commit', {
-        p_code: room.code, p_kind: room.kind, p_version: room.version, p_state: pack({ game: { ...game }, members, running, seq }),
+        p_code: room.code, p_kind: room.kind, p_version: room.version, p_state: pack({ game: { ...game }, members, running, seq, paused }),
         p_deadline: room.deadline, p_deltas: room.deltas, p_join: room.join ?? null, p_release: room.release, p_delete: !!room.gone,
       });
     } catch (e) {
@@ -210,10 +254,10 @@ export function makeGame(db, clock = Date.now) {
     }
   }
 
-  async function change(token, code, apply) {
+  async function change(token, code, apply, look = view) {
     for (let n = 0; n < 8; n++) {
       const found = await load(token, code), now = clock();
-      if (!found.room) throw new HttpError(404, 'Không tìm thấy bàn này');
+      if (!found.room) throw new HttpError(404, 'Bàn này không có hoặc đã đóng');
       const room = Object.assign(openRoom(found, now), { deltas: [], release: [] });
       catchUp(room, now);
       if (room.gone) { await save(room); throw new HttpError(404, 'Bàn này đã đóng'); }
@@ -222,7 +266,7 @@ export function makeGame(db, clock = Date.now) {
         if (await save(room) !== 'ok') continue; // someone else moved first: look again
         room.version++;
       }
-      return view(room, found.user, now);
+      return look(room, found.user, now);
     }
     throw new HttpError(503, 'Bàn đang bận, thử lại');
   }
@@ -292,6 +336,25 @@ export function makeGame(db, clock = Date.now) {
       if (!room.members[user.id]) throw new HttpError(403, 'Bạn đã rời bàn');
     }),
     act: body => change(body.token, roomCode(body), (room, user, now) => act(room, user, body, now)),
+    // shortcut: one lookup per table on every refresh, fine for dozens; read them all in one query past that.
+    async tables({ token }) {
+      await admin(token);
+      const codes = await db('tc_rooms_list');
+      const tables = await Promise.all(codes.map(code => change(token, code, () => {}, overview).catch(e => {
+        if (e.status !== 404) console.error(e);
+        return null;
+      })));
+      return { tables: tables.filter(Boolean) };
+    },
+    async control(body) {
+      await admin(body.token);
+      if (!Object.hasOwn(controls, body.type)) throw new HttpError(400, 'Không có thao tác này');
+      await change(body.token, roomCode(body), (room, user, now) => {
+        controls[body.type](room, body, now);
+        room.dirty = true;
+      });
+      return {};
+    },
     async users({ token }) { await admin(token); return { users: await db('tc_users_list') }; },
     async chips({ token, id, chips }) {
       await admin(token);
