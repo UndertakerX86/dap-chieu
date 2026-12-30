@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23170f16'/><path d='M16 4l9 12-9 12-9-12z' fill='%23e6dcc6'/><path d='M16 10l4.500 6-4.500 6-4.500-6z' fill='%23a51c34'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://qcxlnzrhaqyuelcbpprg.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Prata&display=swap">
 <style>
 /* Night room: black lacquer, wine and jade cloth, thin lines of mother-of-pearl inlay */
@@ -18,7 +19,7 @@
   --pearl: linear-gradient(115deg, #f3ead2, #b9dfd4 28%, #dfbfd8 52%, #c6d8ec 74%, #f1e6c8);
   --cloth: radial-gradient(ellipse at 50% 30%, #7c2039, #4a0f22 52%, #21060f);
   --cw: 72px;
-  --grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 -.06'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+  --grain: linear-gradient(#0000, #0000);
 }
 .jade { --cloth: radial-gradient(ellipse at 50% 30%, #1b7260, #0c4236 52%, #041b16); }
 * { box-sizing: border-box; margin: 0; }
@@ -28,6 +29,8 @@ html, body { height: 100%; }
 html { background: var(--ground); scrollbar-color: var(--line) transparent; }
 body { font: 400 16px/1.45 'Hanken Grotesk', system-ui, sans-serif; color: var(--text); accent-color: var(--shell); caret-color: var(--shell); }
 /* One lamp over the table, the rest of the room in the dark */
+/* Big still pictures get a layer of their own, so nothing moving above makes them paint again */
+body::before, #felt, #emblem > svg { will-change: transform; }
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 60% at 50% 34%, #33202c, #17101780 60%, #0000), var(--ground); }
 button, input { font: inherit; color: inherit; }
 button {
@@ -427,7 +430,8 @@ class ApiError extends Error { constructor(status, message) { super(message); th
 async function api(action, body = {}) {
   let r, data;
   try { // plain text keeps the browser from asking permission with an extra round trip
-    r = await fetch(`${SUPABASE_URL}/functions/v1/game`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ ...body, action, token: localStorage.tc_token }) });
+    r = await fetch(`${SUPABASE_URL}/functions/v1/game?forceFunctionRegion=ap-southeast-1`, // next to the database, not to the player
+      { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ ...body, action, token: localStorage.tc_token }) });
     data = await r.json();
   } catch { throw new ApiError(0, 'Mất kết nối, đang thử lại'); }
   if (!r.ok) throw new ApiError(r.status, data.error ?? 'Máy chủ gặp lỗi');
@@ -443,8 +447,20 @@ function toast(s) {
   toastTimer = setTimeout(() => $('toast').hidden = true, 3000);
 }
 async function send(type, more) {
+  const before = S;
   document.body.classList.add('busy');
-  try { show(await api('act', { room, type, ...more })); } catch (e) { toast(e.message); refresh(); }
+  if (type === 'play') { // put the cards down now; a refusal brings them back
+    const { cards } = more, left = c => !cards.includes(c);
+    S = { ...S, v: S.v + .5, open: true, turn: null, options: null, msLeft: null, pile: { cards: S.players.find(p => p.id === S.you).cards.filter(c => !left(c)), by: S.you },
+      players: S.players.map(p => p.id === S.you ? { ...p, cards: p.cards.filter(left), count: p.count - cards.length } : p) };
+    shown = '';
+    render();
+  }
+  try { show(await api('act', { room, type, ...more })); } catch (e) {
+    toast(e.message);
+    if (S?.v === before.v + .5) { S = before; shown = ''; render(); }
+    refresh();
+  }
   document.body.classList.remove('busy');
 }
 
@@ -471,7 +487,10 @@ function showDoor(error = '') {
   $('password').minLength = registering ? 8 : 0;
   $('name').focus();
 }
-const showAdminButtons = () => document.querySelectorAll('.admin').forEach(b => b.hidden = !user?.admin);
+function showAdminButtons() {
+  document.querySelectorAll('.admin').forEach(b => b.hidden = !user?.admin);
+  if (user?.admin && !accounts.length) loadControl(); // so the control room opens with something to show
+}
 $('authSwap').onclick = () => { registering = !registering; showDoor(); };
 $('authForm').onsubmit = async e => {
   e.preventDefault();
@@ -498,23 +517,26 @@ $('lobbyForm').onsubmit = async e => {
 };
 $('logout').onclick = async () => { await api('logout').catch(() => {}); delete localStorage.tc_token; location.href = location.pathname; };
 
-async function enter() {
-  const v = await api('join', { room });
+async function enter(joining = api('join', { room })) {
+  const v = await joining;
   history.replaceState(null, '', '#' + room);
   S = null;
+  shown = '';
   show(v);
   listen();
 }
 async function start() {
   user = null;
+  const joining = room && localStorage.tc_token ? api('join', { room }) : undefined;
+  joining?.catch(() => {}); // reported by enter()
   if (localStorage.tc_token) try { user = await api('me'); } catch (e) { if (e.status !== 401) return showDoor(e.message); }
   if (!user || !room) return showDoor();
   showAdminButtons();
-  await enter().catch(e => showDoor(e.message));
+  await enter(joining).catch(e => showDoor(e.message));
 }
 
 // ---- control room ----
-let floor = [], accounts = [], chosen = null, asked = 0, again;
+let floor = [], accounts = [], chosen = null, asked = 0, answered = 0, again;
 const ago = s => s < 40 ? 'Đang online' : s < 3600 ? `${Math.ceil(s / 60)} phút trước` : s < 86400 ? `${Math.floor(s / 3600)} giờ trước` : `${Math.floor(s / 86400)} ngày trước`;
 const signed = n => n ? (n > 0 ? '+' : '−') + fmt(Math.abs(n)) : '0';
 
@@ -542,16 +564,17 @@ async function loadControl() {
   clearTimeout(again);
   const n = ++asked;
   try {
-    const [t, u] = await Promise.all([api('tables'), api('users')]);
+    const f = await api('floor');
     if (n !== asked) return; // a newer request is on its way
-    floor = t.tables;
-    accounts = u.users;
+    floor = f.tables;
+    accounts = f.users;
     drawControl();
   } catch (e) {
     if (n !== asked) return;
     $('totals').textContent = e.message;
     $('totals').className = 'bad';
   }
+  answered = n;
   if ($('control').open) again = setTimeout(loadControl, document.hidden ? 20000 : 4000);
 }
 async function control(type, more, done) {
@@ -677,26 +700,30 @@ function showTab(id) {
 for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => showTab(b.dataset.tab);
 $('query').oninput = drawUsers;
 const backLabel = () => { $('controlClose').textContent = !S ? 'Đóng' : S.turn === S.you && !S.paused ? 'Tới lượt bạn, về bàn' : 'Về bàn'; $('controlClose').className = S && S.turn === S.you && !S.paused ? 'red' : ''; };
-document.querySelectorAll('.admin').forEach(b => b.onclick = () => {
-  if (S) chosen = S.code;
-  backLabel();
-  $('totals').textContent = 'Đang tải';
-  $('control').showModal();
-  loadControl();
+document.querySelectorAll('.admin').forEach(b => {
+  b.onpointerenter = () => { if (asked === answered) loadControl(); }; // a head start before the click
+  b.onclick = () => {
+    if (S) chosen = S.code;
+    backLabel();
+    if (accounts.length) drawControl(); else $('totals').textContent = 'Đang tải';
+    $('control').showModal();
+    if (asked === answered) loadControl();
+  };
 });
 $('controlClose').onclick = () => $('control').close();
 $('control').onclose = () => { clearTimeout(again); if ($('room').hidden) start(); };
 
 // ---- staying up to date ----
 // The database announces "this room changed" to everyone; each browser then fetches only what it may see.
-let tick, asking = false, askAgain = false, socket;
+let tick, shown = '', asking = false, askAgain = false, socket;
 function show(v) {
   if (!room || S && v.v < S.v) return; // an older answer arriving late
   const me = v.players?.find(p => p.id === v.you);
   if (!me) return;
   if (me.sitOut && S && !S.players.find(p => p.id === S.you)?.sitOut) toast('Hết giờ, máy vừa đi thay bạn');
   S = v;
-  render();
+  const { msLeft, v: version, ...rest } = v, key = JSON.stringify(rest);
+  if (key !== shown) { shown = key; render(); }
   // Someone has to ask for the clock to move on; the spread keeps everyone from asking at once.
   clearTimeout(tick);
   tick = setTimeout(refresh, Math.min(15000, v.msLeft === null ? 15000 : v.msLeft + 150 + Math.random() * 500));
@@ -716,6 +743,7 @@ async function refresh() {
 async function leaveRoom(message = '') {
   room = '';
   S = null;
+  shown = '';
   clearTimeout(tick);
   socket?.close();
   history.replaceState(null, '', location.pathname);
@@ -1012,8 +1040,15 @@ $('inlay').innerHTML = `<mask id="cut" maskUnits="userSpaceOnUse" x="-200" y="-2
   ${ring(16, () => '<path stroke-width="1.600" d="M0-70C26-92 24-132 0-160-24-132-26-92 0-70zM0-84V-138"/>')}${ring(16, () => '<path d="M0-70C14-86 15-104 0-120-15-104-14-86 0-70z" transform="rotate(11.250)"/>')}</g>
   <g fill="#fff">${ring(48, i => i % 2 ? '<circle cy="-180" r="2.200"/>' : '<path d="M0-192 5.500-180 0-168-5.500-180z"/>')}${ring(16, () => '<path d="M0-146 3-139 0-128-3-139z"/>')}
   ${ring(4, i => `<path transform="translate(-14 -55) scale(1.400)" d="${PIP['shcd'[i]]}"/>`)}</g></mask><rect x="-200" y="-200" width="400" height="400" fill="url(#pearl)" mask="url(#cut)"/>`;
-// Pearl changes colour with the viewing angle, so it follows the pointer.
-addEventListener('pointermove', e => $('door').hidden || $('pearl').setAttribute('gradientTransform', `rotate(${(e.clientX / innerWidth - .5) * 150}) translate(${(e.clientY / innerHeight - .5) * 160})`), { passive: true });
+// Weave of the cloth: noise drawn once into a small picture.
+{
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = c.height = 128;
+  const dots = g.createImageData(128, 128);
+  for (let i = 3; i < dots.data.length; i += 4) dots.data[i] = Math.random() * 70;
+  g.putImageData(dots, 0, 0);
+  document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`);
+}
 start();
 </script>
 </body>

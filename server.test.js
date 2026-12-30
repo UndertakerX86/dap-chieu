@@ -38,8 +38,14 @@ function fakeDb(clock) {
       if (a.p_delete) { rooms.delete(a.p_code); for (const u of users) if (u.room === a.p_code) u.room = null; }
       return 'ok';
     },
-    tc_rooms_list: () => [...rooms.keys()],
-    tc_users_list: () => users.map(({ password, key, seen, ...u }) => u),
+    tc_floor({ p_token }) {
+      const u = users[sessions.get(p_token) - 1];
+      if (!u?.admin) return u ? { admin: false } : null;
+      u.seen = clock();
+      const seated = code => Object.fromEntries(users.filter(x => x.room === code).map(x => [x.id, { chips: x.chips, seen: x.seen }]));
+      return { admin: true, rooms: [...rooms.values()].map(room => ({ room, seated: seated(room.code) })),
+        users: users.map(({ password, key, seen, ...x }) => ({ ...x, idle: Math.floor((clock() - seen) / 1000) })) };
+    },
     tc_set_chips({ p_id, p_chips }) { const u = users[p_id - 1]; if (u) u.chips = p_chips; return !!u; },
   };
   const db = async (fn, args = {}) => { await null; return copy(calls[fn](copy(args)) ?? null); };
@@ -101,12 +107,12 @@ test('sign up, sign in, lockout', async () => {
 
 test('admin only: listing accounts and setting chips', async () => {
   const w = world(), boss = await w.user('Boss'), an = await w.user('An');
-  assert.equal((await an('users')).status, 403);
+  assert.equal((await an('floor')).status, 403);
   assert.equal((await an('chips', { id: 2, chips: 9 })).status, 403);
   for (const bad of [-1, 1.5, '50', null, 1e12]) assert.equal((await boss('chips', { id: 2, chips: bad })).status, 400);
   assert.equal((await boss('chips', { id: 2, chips: 5000 })).status, 200);
   assert.equal((await an('me')).chips, 5000);
-  assert.ok((await boss('users')).users.every(u => !('password' in u)));
+  assert.ok((await boss('floor')).users.every(u => !('password' in u)));
 });
 
 test('a poker hand: hidden cards, one table each, admin change mid-hand', async () => {
@@ -210,9 +216,9 @@ test('admin controls: pause, resume, kick, close, and never any cards', async ()
   const { room } = await an('create', { game: 'poker' });
   await binh('join', { room });
   await an('act', { room, type: 'start' });
-  const table = async () => (await boss('tables')).tables[0];
+  const table = async () => (await boss('floor')).tables[0];
   const control = (type, more) => boss('control', { room, type, ...more });
-  for (const action of ['tables', 'control']) assert.equal((await an(action, { room, type: 'close' })).status, 403);
+  for (const action of ['floor', 'control']) assert.equal((await an(action, { room, type: 'close' })).status, 403);
   assert.equal((await control('constructor')).status, 400);
 
   const seen = await table();
@@ -259,4 +265,18 @@ test('leaving a paused table still pays out and does not start the clock', async
   await boss('control', { room, type: 'resume' });
   w.now += 60_000;
   assert.equal((await binh('state', { room })).phase, 'idle');
+});
+
+test('the control room plays out tables nobody is watching', async () => {
+  const w = world(), boss = await w.user('Boss'), an = await w.user('An'), binh = await w.user('Binh');
+  const { room } = await an('create', { game: 'poker' });
+  await binh('join', { room });
+  await an('act', { room, type: 'start' });
+  assert.equal((await w.client()('floor')).status, 401);
+  w.now += 5 * 60_000;
+  assert.equal((await boss('floor')).tables[0].phase, 'idle');
+  assert.equal(w.db.rooms.get(room).deadline, null, 'and saves it');
+  w.now += 11 * 60_000;
+  assert.deepEqual((await boss('floor')).tables, [], 'a table everyone left is closed');
+  assert.equal((await an('me')).chips + (await binh('me')).chips, 20000);
 });

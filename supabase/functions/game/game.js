@@ -328,23 +328,33 @@ export function makeGame(db, clock = Date.now) {
       throw new HttpError(503, 'Chưa mở được bàn, thử lại');
     },
     async join(body) {
-      const { user } = await load(body.token, null);
-      if (user.room && user.room !== roomCode(body)) await freed(body.token);
-      return change(body.token, roomCode(body), sitDown);
+      const sit = () => change(body.token, roomCode(body), sitDown);
+      return sit().catch(async e => {
+        if (e.status !== 409) throw e;
+        await freed(body.token); // the hand they left elsewhere may be over by now
+        return sit();
+      });
     },
     state: body => change(body.token, roomCode(body), (room, user) => {
       if (!room.members[user.id]) throw new HttpError(403, 'Bạn đã rời bàn');
     }),
     act: body => change(body.token, roomCode(body), (room, user, now) => act(room, user, body, now)),
-    // shortcut: one lookup per table on every refresh, fine for dozens; read them all in one query past that.
-    async tables({ token }) {
-      await admin(token);
-      const codes = await db('tc_rooms_list');
-      const tables = await Promise.all(codes.map(code => change(token, code, () => {}, overview).catch(e => {
-        if (e.status !== 404) console.error(e);
-        return null;
-      })));
-      return { tables: tables.filter(Boolean) };
+    async floor({ token }) {
+      const found = typeof token === 'string' && token && await db('tc_floor', { p_token: sha(token) });
+      if (!found) throw new HttpError(401, 'Bạn cần đăng nhập');
+      if (!found.admin) throw new HttpError(403, 'Chỉ admin mới làm được việc này');
+      const now = clock();
+      const tables = await Promise.all(found.rooms.map(row => {
+        const room = Object.assign(openRoom(row, now), { deltas: [], release: [] });
+        catchUp(room, now);
+        if (!room.dirty) return overview(room, null, now);
+        // Its clock ran out with nobody watching: play that out and save it.
+        return change(token, room.code, () => {}, overview).catch(e => {
+          if (e.status !== 404) console.error(e);
+          return null;
+        });
+      }));
+      return { tables: tables.filter(Boolean), users: found.users };
     },
     async control(body) {
       await admin(body.token);
@@ -355,7 +365,6 @@ export function makeGame(db, clock = Date.now) {
       });
       return {};
     },
-    async users({ token }) { await admin(token); return { users: await db('tc_users_list') }; },
     async chips({ token, id, chips }) {
       await admin(token);
       if (!Number.isInteger(chips) || chips < 0 || chips > MAX_CHIPS) throw new HttpError(400, 'Số chip phải từ 0 đến 1.000.000.000');
