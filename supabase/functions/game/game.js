@@ -3,10 +3,11 @@
 import { Buffer } from 'node:buffer'; // not a global on Supabase, unlike Node
 import { createHash, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { BauCua, TaiXiu, XocDia } from './dice.js';
 import { Game } from './poker.js';
 import { TienLen } from './tienlen.js';
 
-const GAMES = new Map([['poker', Game], ['tienlen', TienLen]]);
+const GAMES = new Map([['poker', Game], ['tienlen', TienLen], ['taixiu', TaiXiu], ['xocdia', XocDia], ['baucua', BauCua]]);
 const START_CHIPS = 10_000, MAX_CHIPS = 1_000_000_000, SESSION_DAYS = 30;
 const TURN_MS = 30_000, AWAY_TURN_MS = 1500, ONLINE_MS = 40_000, GONE_MS = 10 * 60_000;
 
@@ -55,8 +56,9 @@ export function unpack(list) {
 
 // ---- rooms ----
 
-const inHand = g => g.phase === 'playing' || g.phase === 'runout';
+const inHand = g => ['playing', 'runout', 'betting'].includes(g.phase);
 const ready = room => room.game.players.filter(p => !p.left && !p.sitOut && p.stack > 0 && p.online);
+const enough = room => ready(room).length >= room.game.constructor.min;
 
 function newRoom(kind) {
   const Rules = GAMES.get(kind);
@@ -90,7 +92,7 @@ function sync(room, now) {
   room.dirty = true;
   if (room.seq === g.seq) return;
   room.seq = g.seq;
-  setClock(room, now, { playing: g.turn?.sitOut ? AWAY_TURN_MS : TURN_MS, runout: 1300, done: g.restMs }[g.phase]);
+  setClock(room, now, { playing: g.turn?.sitOut ? AWAY_TURN_MS : TURN_MS, runout: 1300, betting: g.betMs, done: g.restMs }[g.phase]);
   if (g.phase !== 'done') return;
   // Only the difference is saved, so chips an admin gave during the hand are kept.
   for (const p of g.players) {
@@ -104,7 +106,7 @@ function nextHand(room, now) {
   const g = room.game;
   g.players = g.players.filter(p => !p.left);
   const dealtIn = ready(room);
-  room.running = dealtIn.length >= 2;
+  room.running = enough(room);
   if (room.running) {
     for (const p of dealtIn) p.bought = p.stack;
     g.start(dealtIn);
@@ -143,6 +145,9 @@ function catchUp(room, now) {
     } else if (g.phase === 'runout') {
       g.runoutStep();
       sync(room, at);
+    } else if (g.phase === 'betting') {
+      g.roll();
+      sync(room, at);
     } else nextHand(room, now);
   }
 }
@@ -161,21 +166,22 @@ function sitDown(room, user, now) {
   sync(room, now);
 }
 
-function act(room, user, { type, amount, cards }, now) {
+function act(room, user, { type, amount, cards, bets }, now) {
   const me = room.members[user.id], g = room.game;
   if (!me) throw new HttpError(403, 'Bạn chưa vào bàn này');
   if (type === 'leave') return leave(room, user.id, now);
   if (room.paused != null) throw new HttpError(409, 'Admin đang tạm dừng bàn này');
   if (type === 'start') {
     if (room.running) return;
-    if (ready(room).length < 2) throw new HttpError(400, 'Cần ít nhất 2 người để chia bài');
+    if (!enough(room)) throw new HttpError(400, `Cần ít nhất ${g.constructor.min} người có chip để bắt đầu`);
     return nextHand(room, now);
   }
   // Any move shows they are back. Left marked as away, they would get 1.5 seconds a turn and be played for.
   if (me.sitOut && g.turn === me) room.seq = -1; // give back a full turn clock
   me.sitOut = false;
   if (type !== 'back') {
-    try { g.act(me, type, room.kind === 'tienlen' ? cards : amount); } catch (e) { throw new HttpError(400, e.message); }
+    if (g.phase === 'betting') me.bought ??= me.stack; // sat down after the betting opened
+    try { g.act(me, type, { tienlen: cards, poker: amount }[room.kind] ?? bets); } catch (e) { throw new HttpError(400, e.message); }
   }
   sync(room, now);
 }
@@ -208,7 +214,7 @@ function overview(room, user, now) {
   const g = room.game;
   return {
     code: room.code, kind: room.kind, seats: g.constructor.seats, phase: g.phase, paused: room.paused != null,
-    msLeft: room.deadline ? Math.max(0, room.deadline - now) : null, turnMs: TURN_MS, turn: g.turn?.user ?? null, pot: g.pot ?? null,
+    msLeft: room.deadline ? Math.max(0, room.deadline - now) : null, turnMs: g.phase === 'betting' ? g.betMs : TURN_MS, turn: g.turn?.user ?? null, pot: g.pot ?? null,
     players: g.players.map(p => ({
       id: p.user, name: p.name, seat: p.seat, stack: p.stack, change: p.bought == null ? null : p.stack - p.bought,
       online: p.online, sitOut: p.sitOut, left: !!p.left, last: p.last,
@@ -221,8 +227,8 @@ function view(room, user, now) {
   if (!me) return {};
   return {
     v: room.version, code: room.code, kind: room.kind, you: me.id,
-    phase: g.phase, turn: g.turn?.id ?? null, msLeft: room.deadline ? Math.max(0, room.deadline - now) : null, turnMs: TURN_MS, paused: room.paused != null,
-    canStart: !room.running && room.paused == null && ready(room).length >= 2, ...g.view(me),
+    phase: g.phase, turn: g.turn?.id ?? null, msLeft: room.deadline ? Math.max(0, room.deadline - now) : null, turnMs: g.phase === 'betting' ? g.betMs : TURN_MS, paused: room.paused != null,
+    canStart: !room.running && room.paused == null && enough(room), ...g.view(me),
     players: g.players.map(p => ({
       id: p.id, seat: p.seat, name: p.name, stack: p.stack, last: p.last, won: p.won, sitOut: p.sitOut, online: p.online,
       ...g.viewPlayer(p, me),

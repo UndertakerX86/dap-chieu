@@ -1,5 +1,14 @@
-// What both games share: the deck, the seats and whose turn it is.
-import { randomInt } from 'node:crypto';
+// What all games share: the deck, the seats and whose turn it is.
+// Browsers load this file too, for practice against the machine, so nothing here may come from Node.
+
+// Numbers past the last full multiple of n are drawn again, or the low ones would come up more often.
+export function randomInt(n) {
+  const limit = 2 ** 32 - 2 ** 32 % n;
+  for (;;) {
+    const [x] = crypto.getRandomValues(new Uint32Array(1));
+    if (x < limit) return x % n;
+  }
+}
 
 export function shuffled() {
   const deck = [...'23456789TJQKA'].flatMap(r => [...'shdc'].map(s => r + s));
@@ -12,7 +21,8 @@ export function shuffled() {
 
 export class Table {
   players = []; // always sorted by seat
-  phase = 'idle'; // idle | playing | runout (poker, everyone all-in) | done
+  static min = 2; // players needed to start
+  phase = 'idle'; // idle | playing | betting (dice, everyone at once) | runout (poker, everyone all-in) | done
   turn = null;
   seq = 0; // changes whenever the game moves on, so the server knows to reset its clock
 

@@ -22,6 +22,8 @@
   --grain: linear-gradient(#0000, #0000);
 }
 .jade { --cloth: radial-gradient(ellipse at 50% 30%, #1b7260, #0c4236 52%, #041b16); }
+.gold { --cloth: radial-gradient(ellipse at 50% 35%, #c01f3c, #6d0a20 48%, #22030b); --pearl: linear-gradient(115deg, #fff3b8, #e0a020 28%, #fff0a0 50%, #b86f08 74%, #ffe27a); }
+.indigo { --cloth: radial-gradient(ellipse at 50% 30%, #33457f, #1a2450 52%, #090d22); }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 ::selection { background: var(--son); color: #fff; }
@@ -75,11 +77,19 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 .games .card .full { display: none; } .games .card .mini { display: block; }
 .games .card.back { width: 22px; }
 .games .chip { width: 20px; height: 15px; } .games .chip + .chip { margin-bottom: -12px; }
+.games.dice { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.games.dice button { padding: 10px 12px 12px; font-size: 16px; }
+.games.dice .top { height: 74px; margin: 2px 0 10px; --r: 16px; --rail: 6px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.games.dice .top > * { position: relative; z-index: 1; width: 25px; } .games.dice [value=xocdia] .top > * { width: 17px; }
+.quick { display: grid; gap: 10px; margin-top: 4px; padding-top: 20px; border-top: 1px solid var(--line); }
+.quick p { color: var(--dim); }
+.quick div { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick button { padding: 6px 14px; font-size: 15px; }
 .codeRow { display: flex; gap: 10px; align-items: end; }
 .codeRow label { flex: 1; }
 .codeRow input { text-transform: uppercase; }
 .codeRow button { height: 48px; }
-.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 18px; }
 #doorError { min-height: 1.45em; margin-top: 10px; font-weight: 500; color: var(--warn); }
 
 /* A table seen from above: lacquer rail, pearl line, cloth. Used at full size and as a miniature. */
@@ -92,7 +102,7 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 }
 
 /* ---- room ---- */
-#room { overflow: clip; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#room { overflow: clip; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 #bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
 #bar > * { white-space: nowrap; }
 #bar strong { font-size: 18px; font-weight: 600; margin-right: auto; }
@@ -164,6 +174,89 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #boardPos.many { gap: 0; }
 .stale { opacity: .5; }
 
+/* ---- Tài Xỉu, dressed up: gold, bulbs, rays ---- */
+.top.gold::before { background: linear-gradient(#ffe88f, #c98a12 30%, #7a4604 62%, #e9b23a); }
+.flash { background: radial-gradient(closest-side, #a01838, #5a082080 70%, #0000); }
+.flash #dish { box-shadow: 0 0 0 4px #7a4604, 0 0 0 19px #e3a728, 0 0 0 22px #fff2b0, 0 0 60px 26px #ffb52e80; }
+.flash #boardPos::before { content: ''; position: absolute; z-index: -1; inset: -62%; border-radius: 50%; background: repeating-conic-gradient(#ffd75e80 0 7deg, #0000 9deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 45%, #0000); mask: radial-gradient(closest-side, #000 45%, #0000); animation: spin 26s linear infinite; }
+.flash #boardPos::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 9px dotted #fffbe2; filter: drop-shadow(0 0 5px #fff3a0); pointer-events: none; animation: bulbs .9s steps(1) infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes bulbs { 50% { border-color: #ff5a4a; transform: rotate(7deg); } }
+.flash #bowl { display: grid; place-items: center; background: radial-gradient(circle, #0000 0 44%, #f3c545 45% 48%, #0000 49%), radial-gradient(circle at 38% 28%, #ff7a6a, #c4142f 38%, #5c0616); box-shadow: inset 0 0 0 5px #f3c545, 0 12px 22px #000b; }
+.flash #bowl::after { content: attr(data-left); font-size: 56px; font-weight: 700; line-height: 1; color: #ffe684; text-shadow: 0 2px 0 #7a4604, 0 0 18px #ffcf4a; font-variant-numeric: tabular-nums; }
+.flash #bowl.hurry::after { color: #fff; animation: beat .5s ease-out infinite; }
+@keyframes beat { from { transform: scale(1.35); } }
+.flash #pot, #doors.taixiu b, .shine { background: linear-gradient(#fffbd6, #ffd84f 44%, #c67c08 54%, #ffe88f); -webkit-background-clip: text; background-clip: text; color: #0000; filter: drop-shadow(0 2px 1px #3a1200) drop-shadow(0 0 9px #ffb52e90); text-shadow: none; }
+.flash #pot { font-size: 30px; }
+#table.flash #trail i { background: #fff; color: #111; box-shadow: 0 0 0 2px #e3a728; } #table.flash #trail i.dark { background: #14090d; color: #fff; } #table.flash #trail i.rare { background: #ffcf3a; color: #3a1200; }
+#trail i:last-child { animation: beat .5s ease-out 2; }
+#doors.taixiu button { overflow: hidden; min-height: 132px; border: 3px solid #e3a728; border-radius: 16px; background: radial-gradient(ellipse at 50% 0, #e02a48, #7a0a22 70%, #4a0414); box-shadow: inset 0 0 0 2px #5c2c02, inset 0 0 26px #ff9d3a66, 0 0 16px #ffb52e59; }
+#doors.taixiu button:nth-child(2) { background: radial-gradient(ellipse at 50% 0, #9b3be0, #45108a 70%, #25064f); }
+#doors.taixiu button:nth-child(3) { background: radial-gradient(ellipse at 50% 0, #2a7fe0, #0b3a86 70%, #051d4a); }
+#doors.taixiu button:hover:enabled { filter: brightness(1.18); }
+#doors.taixiu button::before { content: ''; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(100deg, #0000, #ffffff59, #0000); animation: sheen 3.6s ease-in-out infinite; }
+#doors.taixiu button:nth-child(2)::before { animation-delay: .5s; } #doors.taixiu button:nth-child(3)::before { animation-delay: 1s; }
+@keyframes sheen { 45%, to { left: 130%; } }
+#doors.taixiu b { font: 700 46px/1.15 'Hanken Grotesk', system-ui, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+#doors.taixiu button:nth-child(2) b { font-size: 34px; }
+#doors.taixiu small { color: #ffe9c4; } #doors.taixiu .pool { font-size: 18px; font-weight: 700; color: #ffe684; }
+#doors.taixiu em:not(:empty) { padding: 0 12px; border-radius: 12px; background: #ffe27a; color: #3a1200; }
+#doors.taixiu .hit { animation: won .5s ease-in-out infinite alternate; } #doors.taixiu .lost { filter: grayscale(.7); }
+@keyframes won { from { box-shadow: 0 0 6px #ffd75e; } to { box-shadow: 0 0 0 3px #fff6c4, 0 0 44px #ffd75e; } }
+#led { position: absolute; z-index: 2; left: 50%; bottom: 8.500%; width: min(44%, 460px); transform: translateX(-50%); overflow: hidden; padding: 4px 0; border: 2px solid #e3a728; border-radius: 9px; background: #160206; color: #ffd84f; font-size: 14px; font-weight: 600; white-space: nowrap; }
+#led span { display: inline-block; padding-left: 100%; animation: run 16s linear infinite; }
+@keyframes run { to { transform: translateX(-100%); } }
+.coin { position: absolute; z-index: 4; left: 50%; top: 40%; width: 24px; height: 24px; border-radius: 50%; pointer-events: none; border: 3px solid #b87708; background: radial-gradient(circle at 35% 30%, #fffbd6, #ffd23f 50%, #d18d0c); animation: fly var(--t) cubic-bezier(.2, .6, .5, 1) var(--d) both; }
+@keyframes fly { 0% { transform: scale(.2); opacity: 0; } 12% { opacity: 1; } 45% { transform: translate(var(--dx), var(--up)) rotateY(540deg); } 100% { transform: translate(calc(var(--dx) * 1.35), 420px) rotateY(1440deg); opacity: 0; } }
+
+/* ---- welcome ---- */
+#welcome { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; overflow: hidden; cursor: pointer; background: radial-gradient(ellipse at 50% 42%, #7c1230, #2c0414 58%, #0b090c); transition: opacity .45s, transform .45s; }
+#welcome.bye { opacity: 0; transform: scale(1.08); pointer-events: none; }
+#welcome::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 42%; width: 170vmax; aspect-ratio: 1; margin: -85vmax; background: repeating-conic-gradient(#ffd75e1f 0 6deg, #0000 8deg 18deg); animation: spin 60s linear infinite; }
+#welcome p { font-size: 20px; color: #ffe9c4; } #welcome h2 { font: 400 clamp(60px, 13vw, 128px)/1.15 Prata, serif; }
+#welcome ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; padding: 0; margin: 10px 0 20px; list-style: none; max-width: 620px; }
+#welcome li { display: grid; justify-items: center; gap: 6px; width: 96px; font-weight: 600; animation: rise .5s cubic-bezier(.16, 1, .3, 1) both; } #welcome li > :first-child { width: 58px; }
+#welcome li .card { --cw: 44px; width: 44px !important; } #welcome li .card .full { display: none; } #welcome li .card .mini { display: block; }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+#welcome button { min-width: 220px; min-height: 54px; font-size: 18px; border-color: #ffd75e; }
+#hail { position: absolute; z-index: 6; inset: 34% 0 auto; padding: 18px 16px; text-align: center; pointer-events: none; background: linear-gradient(90deg, #0000, #16060ef0 22% 78%, #0000); animation: hail 2.8s ease both; }
+#hail b { display: block; font-size: clamp(22px, 4vw, 34px); line-height: 1.3; } #hail span { color: #ffe9c4; }
+@keyframes hail { 0% { transform: translateX(-40%); opacity: 0; } 14%, 82% { transform: none; opacity: 1; } to { transform: translateX(40%); opacity: 0; } }
+
+/* ---- dice: a porcelain dish, a bowl over it, and doors to bet on ---- */
+.dicey #boardPos { --y: 41%; } .dicey #centre { --y: 74%; }
+#dish { position: relative; width: min(196px, 25dvh); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#fbfaf6 0 56%, #d9dbe0 58%, #f7f6f2 61% 78%, #34508f 79% 81%, #f4f3ef 82% 92%, #34508f 93% 95%, #e4e4e2 96%); box-shadow: 0 10px 22px #000a; }
+#dish .thing { position: absolute; left: var(--x); top: var(--y); width: 25%; transform: translate(-50%, -50%) rotate(var(--turn)); }
+#bowl { position: absolute; inset: 3%; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #34508f 0 2%, #f2f0ea 3% 15%, #34508f 16% 17.5%, #0000 18%), radial-gradient(circle at 38% 30%, #fff, #e9e8e4 45%, #a9adba 100%); box-shadow: inset 0 0 0 4px #34508f, 0 12px 22px #000b; transition: transform .55s cubic-bezier(.5, 0, .3, 1), opacity .3s .3s; }
+#bowl.off { transform: translate(58%, -74%) rotate(24deg); opacity: 0; pointer-events: none; }
+#bowl.shake { animation: shake .19s linear 7; }
+@keyframes shake { 25% { transform: translate(-7px, 3px) rotate(-4deg); } 50% { transform: translate(5px, -4px) rotate(3deg); } 75% { transform: translate(6px, 4px) rotate(5deg); } }
+.thing, .thing svg { display: block; }
+.thing svg { width: 100%; height: auto; overflow: visible; }
+#trail { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
+#trail i { min-width: 21px; height: 21px; padding: 0 4px; border-radius: 11px; display: grid; place-items: center; font: 600 12px/1 'Hanken Grotesk', sans-serif; background: #ece4d4; color: #221820; }
+#trail i.dark { background: #a51c34; color: #fff; } #trail i.rare { background: #e0aa3e; }
+#trail span { display: flex; padding: 2px; border-radius: 6px; background: #0004; } #trail .thing { width: 19px; }
+#doors { flex: 1; display: grid; gap: 8px; min-width: 0; }
+#doors.taixiu { grid-template-columns: 1fr .8fr 1fr; } #doors.xocdia { grid-template-columns: repeat(4, 1fr); } #doors.baucua { grid-template-columns: repeat(3, 1fr); }
+#doors.xocdia button:nth-child(-n+2) { grid-column: span 2; }
+#doors button { position: relative; min-width: 0; min-height: 62px; padding: 7px 8px; display: grid; justify-items: center; align-content: center; gap: 1px; line-height: 1.25; background: radial-gradient(ellipse at 50% 0, #2c3a6e, #171f45); border-color: #4a5a94; }
+#doors:not(.taixiu) button:hover:enabled { background: radial-gradient(ellipse at 50% 0, #384a8a, #1d2856); border-color: #7f90cf; }
+#doors button:disabled { opacity: 1; }
+#doors b { font-weight: 600; } #doors small { font-size: 13px; font-weight: 400; color: #c3c9e2; text-wrap: balance; }
+#doors.baucua button { grid-template-columns: auto 1fr; justify-items: start; column-gap: 12px; } #doors.baucua .thing { grid-row: 1 / 4; width: 50px; } #doors.baucua small { min-height: 1.25em; white-space: nowrap; }
+#doors .thing { width: 46px; } #doors .coins { display: flex; gap: 3px; } #doors .coins .thing { width: 15px; }
+#doors .mine { border-color: var(--shell); box-shadow: inset 0 0 0 1px var(--shell); }
+#doors .hit { background: radial-gradient(ellipse at 50% 0, #c8324d, #7c1229); border-color: #ffd9a0; } #doors .hit small { color: #ffe3e0; }
+#doors .lost { opacity: .45 !important; }
+#doors em { min-height: 1.25em; font-style: normal; font-size: 14px; font-weight: 700; color: var(--shell); }
+#stakes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+#stakes button { min-height: 40px; padding: 4px; font-size: 14px; border-radius: 20px; }
+#stakes button[aria-pressed=true] { background: var(--shell); border-color: var(--shell); color: #1d141c; }
+#bets { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; width: 100%; }
+#bets button { padding: 6px 4px; font-size: 14.5px; white-space: nowrap; }
+.dc #act { flex: 0 0 290px; justify-items: stretch; }
+
 body.busy #act button { opacity: .6; pointer-events: none; }
 
 /* ---- my side ---- */
@@ -181,6 +274,10 @@ body.busy #act button { opacity: .6; pointer-events: none; }
 #size input { flex: 1; min-width: 60px; height: 44px; }
 #size button { padding: 4px 10px; font-size: 14px; white-space: nowrap; }
 #throws { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+#hint { grid-column: 1 / 3; order: 1; }
+#throws #hint { min-height: 40px; }
+#sound { padding: 8px 11px; display: grid; place-items: center; } #sound svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#sound[aria-pressed=false] .on, #sound[aria-pressed=true] .mute { display: none; }
 #mine { display: flex; justify-content: center; flex: 1; --cw: 78px; }
 #mine .card { transition: transform .16s cubic-bezier(.16, 1, .3, 1); }
 #mine .card + .card { margin-left: -31px; }
@@ -241,12 +338,22 @@ td input:not([type=range]) { width: 160px; height: 44px; text-align: right; }
 th:last-child { text-align: right; }
 
 @media (max-width: 980px) {
-  #mine { --cw: 66px; } #mine .card + .card { margin-left: -30px; } #dock > div { gap: 14px; }
+  #dock > div { gap: 14px; }
+  #mine { --cw: 60px; } #mine .card + .card { margin-left: -30px; }
+  .tl #me .plate { width: 124px; } .tl #me .face { display: none; } .tl #act { flex-basis: 160px; }
+  .dc #me { display: none; } .dc #act { flex-basis: 260px; }
   #control[open] { display: block; overflow: auto; }
   #control > header { position: sticky; top: 0; z-index: 3; }
   #floorTab { display: block; }
   #floor, #detail, #usersTab { overflow: visible; }
   #detail { border-left: 0; border-top: 1px solid var(--line); scroll-margin-top: 150px; }
+}
+/* A phone on its side: hardly any height, so the dish and the words sit next to each other */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .dicey #boardPos { --x: 34%; --y: 56%; } .dicey #centre { --x: 63%; --y: 60%; } #table #dish { width: 88px; } .flash #bowl::after { font-size: 30px; } #led { display: none; }
+  .flash #pot { font-size: 22px; } #dock { padding-block: 8px; } #dock > div { min-height: 92px; }
+  #doors.taixiu button { min-height: 116px; } #doors.taixiu b { font-size: 30px; } #doors.taixiu button:nth-child(2) b { font-size: 24px; }
+  #bar { padding-block: 4px; } #welcome { gap: 4px; } #welcome ul { margin: 0 0 6px; } #welcome h2 { font-size: 56px; }
 }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   :root { --cw: 46px; }
@@ -299,6 +406,20 @@ th:last-child { text-align: right; }
   #mine .card[aria-pressed=true] { transform: translateY(-6px); }
   .tl #me { flex: 0 0 118px; } .tl #me .plate { width: 118px; }
   .tl #act { flex: 1; }
+  #throws { grid-template-columns: repeat(3, 1fr); gap: 6px; } #throws #hint { grid-column: auto; order: 0; min-height: 50px; }
+  #throws button { padding: 6px 4px; font-size: 15px; }
+  .dc#dock > div { gap: 10px; }
+  .dc #me { display: none; }
+  .dc #act { flex: none; }
+  #doors { flex: none; gap: 6px; }
+  #doors.taixiu button { min-height: 128px; padding: 6px 4px; } #doors.taixiu b { font-size: 34px; } #doors.taixiu button:nth-child(2) b { font-size: 25px; } #doors.taixiu .pool { font-size: 16px; }
+  .flash #dish { width: min(146px, 19dvh); } .flash #bowl::after { font-size: 44px; } .flash #pot { font-size: 24px; } #led { font-size: 13px; }
+  #doors.baucua button { column-gap: 7px; padding: 6px; } #doors.baucua .thing { width: 38px; }
+  .dicey #boardPos { --y: 38%; } .dicey #centre { --y: 70%; } #dish { width: min(168px, 21dvh); }
+  #doors small { font-size: 12px; }
+  #stakes { grid-template-columns: repeat(6, 1fr); gap: 5px; } #stakes button { font-size: 13px; }
+  .games.dice { gap: 8px; } .games.dice button { padding: 8px 8px 10px; font-size: 15px; } .games.dice .top { height: 58px; margin: 0 0 8px; } .games.dice .top > * { width: 19px; } .games.dice [value=xocdia] .top > * { width: 13px; }
+  #trail i { min-width: 18px; height: 18px; font-size: 11px; } #trail i:nth-last-child(n+9) { display: none; } #trail .thing { width: 14px; } #trail span:nth-last-child(n+4) { display: none; }
   #control > header { padding: 10px 14px; gap: 8px 12px; }
   #control h2 { flex: 1; }
   #totals { flex: 0 0 100%; order: 3; }
@@ -310,7 +431,7 @@ th:last-child { text-align: right; }
   td { padding: 0; border: 0; }
   td form { justify-content: stretch; } td input:not([type=range]) { width: auto; flex: 1; min-width: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .card.new { animation: none; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .card.new, #bowl.shake, #room *, #room *::before, #room *::after, #welcome *, #welcome::before { animation: none; } .clock { animation: drain linear forwards !important; } #led span { padding-left: 8px; } .coin, #hail { display: none; } * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -321,6 +442,14 @@ th:last-child { text-align: right; }
   </linearGradient>
   <symbol id="inlay" viewBox="-200 -200 400 400"></symbol>
 </svg>
+
+<section id="welcome" aria-label="Chào mừng" hidden>
+  <p id="welcomeTo"></p>
+  <h2 class="shine">Đắp Chiếu</h2>
+  <p>Kéo chiếu ra, ngồi xuống, làm vài ván cho vui.</p>
+  <ul id="welcomeGames"></ul>
+  <button class="red">Vào chiếu</button>
+</section>
 
 <main id="door" hidden>
   <div>
@@ -338,13 +467,19 @@ th:last-child { text-align: right; }
         <button value="tienlen"><span class="top" aria-hidden="true"><svg><use href="#inlay"/></svg></span>Tiến Lên<small>Mở bàn 2 đến 4 người</small></button>
         <button value="poker"><span class="top jade" aria-hidden="true"><svg><use href="#inlay"/></svg></span>Poker<small>Mở bàn 2 đến 8 người</small></button>
       </div>
+      <div class="games dice">
+        <button value="taixiu"><span class="top gold" aria-hidden="true"></span>Tài Xỉu</button>
+        <button value="xocdia"><span class="top indigo" aria-hidden="true"></span>Xóc Đĩa</button>
+        <button value="baucua"><span class="top indigo" aria-hidden="true"></span>Bầu Cua</button>
+      </div>
       <div class="codeRow">
         <label>Mã bàn <input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
         <button value="join">Vào bàn</button>
       </div>
-      <div class="tools"><button class="admin" type="button">Phòng điều khiển</button><button class="link" type="button" id="logout">Đăng xuất</button></div>
     </form>
     <div id="doorError" role="alert"></div>
+    <div class="quick"><p id="quickHello"></p><div id="quick"></div></div>
+    <div class="tools" id="tools"><button class="admin" type="button">Phòng điều khiển</button><button class="link" type="button" id="logout">Đăng xuất</button></div>
   </div>
   <div id="emblem" aria-hidden="true"><svg><use href="#inlay"/></svg><div id="fan"></div></div>
 </main>
@@ -353,6 +488,7 @@ th:last-child { text-align: right; }
   <header id="bar">
     <strong id="roomCode"></strong>
     <button class="admin">Quản lý</button>
+    <button id="sound" aria-label="Âm thanh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="mute" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
     <button id="copy">Mời bạn</button>
     <button id="leave">Rời bàn</button>
   </header>
@@ -362,13 +498,16 @@ th:last-child { text-align: right; }
     <div id="centre" class="at">
       <div id="pot" class="num"></div>
       <div id="msg" aria-live="polite"></div>
+      <div id="trail" role="img"></div>
       <button id="start" class="red">Chia bài</button>
     </div>
     <div id="seats"></div>
+    <div id="led" hidden><span></span></div>
   </section>
   <footer id="dock"><div>
     <div id="me"></div>
     <div id="mine" role="group" aria-label="Bài của bạn"></div>
+    <div id="doors" role="group" aria-label="Các ô đặt cược"></div>
     <div id="act">
       <div id="wait" aria-live="polite"></div>
       <div id="size">
@@ -380,8 +519,15 @@ th:last-child { text-align: right; }
         <button id="call" class="green num"></button>
         <button id="raise" class="red num"></button>
       </div>
+      <div id="stakes" role="group" aria-label="Mỗi lần bấm đặt"></div>
+      <div id="bets">
+        <button id="clear">Xóa cược</button>
+        <button id="again">Như cũ</button>
+        <button id="open" class="red">Mở bát</button>
+      </div>
       <div id="throws">
         <button id="pass">Bỏ lượt</button>
+        <button id="hint">Gợi ý</button>
         <button id="throw" class="red">Đánh</button>
       </div>
       <button id="back" class="green">Chơi tiếp</button>
@@ -425,9 +571,14 @@ const SUPABASE_URL = 'https://qcxlnzrhaqyuelcbpprg.supabase.co', SUPABASE_KEY = 
 let room = location.hash.slice(1).toUpperCase();
 let user = null, S = null, turnKey = '', lastNote = '';
 const picked = new Set();
+const GAMES = { tienlen: 'Tiến Lên', poker: 'Poker', taixiu: 'Tài Xỉu', xocdia: 'Xóc Đĩa', baucua: 'Bầu Cua' };
+const isDice = kind => kind !== 'tienlen' && kind !== 'poker';
+let solo = null; // a table against the machine, played in this browser without the server
 
 class ApiError extends Error { constructor(status, message) { super(message); this.status = status; } }
 async function api(action, body = {}) {
+  if (solo && action === 'act') return solo.act(body);
+  if (solo && action === 'state') return solo.view();
   let r, data;
   try { // plain text keeps the browser from asking permission with an extra round trip
     r = await fetch(`${SUPABASE_URL}/functions/v1/game?forceFunctionRegion=ap-southeast-1`, // next to the database, not to the player
@@ -471,7 +622,8 @@ function showDoor(error = '') {
   $('door').hidden = false;
   $('doorError').textContent = error;
   $('authForm').hidden = !!user;
-  $('lobbyForm').hidden = !user;
+  $('lobbyForm').hidden = $('tools').hidden = !user;
+  $('quickHello').textContent = user ? 'Chơi với máy bằng chip tập, không ảnh hưởng chip của bạn:' : 'Chơi thử với máy, không cần tài khoản:';
   if (user) {
     $('hello').textContent = `Chào ${user.name}, bạn có ${fmt(user.chips)} chip.`;
     $('resume').hidden = !user.room;
@@ -480,7 +632,7 @@ function showDoor(error = '') {
     showAdminButtons();
     return;
   }
-  $('hello').textContent = room ? `Bạn được mời vào bàn ${room}. ${registering ? 'Tạo tài khoản' : 'Đăng nhập'} để vào chơi.` : 'Tiến Lên và Poker với bạn bè. Chip chỉ để chơi vui.';
+  $('hello').textContent = room ? `Bạn được mời vào bàn ${room}. ${registering ? 'Tạo tài khoản' : 'Đăng nhập'} để vào chơi.` : 'Đánh bài, tài xỉu, xóc đĩa, bầu cua với bạn bè. Chip chỉ để chơi vui.';
   $('authGo').textContent = registering ? 'Đăng ký' : 'Đăng nhập';
   $('authSwap').textContent = registering ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký';
   $('password').autocomplete = registering ? 'new-password' : 'current-password';
@@ -511,7 +663,7 @@ $('lobbyForm').onsubmit = async e => {
   if (want === 'resume') room = user.room;
   if (want === 'join') room = $('code').value.trim().toUpperCase();
   try {
-    if (want === 'tienlen' || want === 'poker') ({ room } = await api('create', { game: want }));
+    if (want in GAMES) ({ room } = await api('create', { game: want }));
     await enter();
   } catch (err) { $('doorError').textContent = err.message; }
 };
@@ -525,12 +677,30 @@ async function enter(joining = api('join', { room })) {
   show(v);
   listen();
 }
+// Against the machine: the rules run here, so this works signed out and even while the server is away.
+async function practise(kind) {
+  let Practice;
+  try { ({ Practice } = await import('./practice.js')); } catch { return $('doorError').textContent = 'Chưa tải được, kiểm tra mạng rồi thử lại'; }
+  room = 'MAY';
+  S = null;
+  greeted = '';
+  shown = '';
+  showAdminButtons();
+  solo = new Practice(kind, user?.name ?? 'Bạn', { show, say: toast });
+  shown = '';
+  show(solo.view()); // drawn again now that the page knows it is practice
+}
+for (const [kind, name] of Object.entries(GAMES)) {
+  const b = text('button', name);
+  b.onclick = () => practise(kind);
+  $('quick').append(b);
+}
 async function start() {
   user = null;
   const joining = room && localStorage.tc_token ? api('join', { room }) : undefined;
   joining?.catch(() => {}); // reported by enter()
   if (localStorage.tc_token) try { user = await api('me'); } catch (e) { if (e.status !== 401) return showDoor(e.message); }
-  if (!user || !room) return showDoor();
+  if (!user || !room) { showDoor(); return welcome(); }
   showAdminButtons();
   await enter(joining).catch(e => showDoor(e.message));
 }
@@ -585,15 +755,16 @@ async function control(type, more, done) {
 function state(t) {
   if (t.paused) return 'Đang tạm dừng';
   const turn = t.players.find(p => p.id === t.turn);
-  return turn ? `Tới lượt ${turn.name}` : { idle: 'Chưa chia bài', runout: 'Đang lật bài', done: 'Vừa xong ván' }[t.phase] ?? 'Đang chơi';
+  return turn ? `Tới lượt ${turn.name}` : { idle: 'Chưa chia bài', runout: 'Đang lật bài', betting: 'Đang đặt cược', done: 'Vừa xong ván' }[t.phase] ?? 'Đang chơi';
 }
-const gameName = t => t.kind === 'poker' ? 'Poker' : 'Tiến Lên';
+const gameName = t => GAMES[t.kind];
+const cloth = kind => kind === 'tienlen' ? 'top' : kind === 'poker' ? 'top jade' : kind === 'taixiu' ? 'top gold' : 'top indigo';
 
 function tile(t) {
   const plan = text('span', '', 'plan'), cap = text('span', '', 'cap');
-  const cloth = text('span', '', 'top' + (t.kind === 'poker' ? ' jade' : ''));
-  cloth.innerHTML = '<svg><use href="#inlay"/></svg>';
-  plan.append(cloth);
+  const top = text('span', '', cloth(t.kind));
+  top.innerHTML = '<svg><use href="#inlay"/></svg>';
+  plan.append(top);
   for (let i = 0; i < t.seats; i++) {
     const p = t.players.find(x => x.seat === i), dot = p ? avatar(p.name) : text('span', '', 'face free'), a = (i + (t.seats === 8 ? .5 : 0)) / t.seats * 2 * Math.PI;
     if (p) dot.className += (p.online && !p.left ? '' : ' off') + (p.id === t.turn ? ' now' : '');
@@ -621,7 +792,7 @@ function detail(t) {
     if (!p.online || p.left) face.className += ' off';
     out.dataset.k = 'out' + p.id;
     out.disabled = p.left;
-    arm(out, () => p.change === null ? 'Bấm lần nữa' : 'Bấm lần nữa, bị tính thua', () => control('kick', { id: p.id }, `Đã mời ${p.name} ra khỏi bàn`));
+    arm(out, () => p.change === null || isDice(t.kind) ? 'Bấm lần nữa' : 'Bấm lần nữa, bị tính thua', () => control('kick', { id: p.id }, `Đã mời ${p.name} ra khỏi bàn`));
     chips.dataset.k = 'chips' + p.id;
     chips.onclick = () => { $('query').value = p.name; showTab('usersTab'); drawUsers(); };
     li.append(face, who, money, el('do', chips, out));
@@ -715,15 +886,28 @@ $('control').onclose = () => { clearTimeout(again); if ($('room').hidden) start(
 
 // ---- staying up to date ----
 // The database announces "this room changed" to everyone; each browser then fetches only what it may see.
-let tick, shown = '', asking = false, askAgain = false, socket;
+let tick, shown = '', reveal = 0, endsAt = null, asking = false, askAgain = false, socket;
 function show(v) {
   if (!room || S && v.v < S.v) return; // an older answer arriving late
   const me = v.players?.find(p => p.id === v.you);
   if (!me) return;
-  if (me.sitOut && S && !S.players.find(p => p.id === S.you)?.sitOut) toast('Hết giờ, máy vừa đi thay bạn');
+  if (me.sitOut && S && !S.players.find(p => p.id === S.you)?.sitOut) toast(isDice(v.kind) ? '3 ván bạn chưa đặt nên được cho nghỉ' : 'Hết giờ, máy vừa đi thay bạn');
+  const before = S, opening = before?.phase === 'betting' && v.phase === 'done';
   S = v;
+  hear(before, v);
+  if (!before) hail(v);
+  else for (const p of v.players) if (!before.players.some(x => x.id === p.id)) toast(`${p.name} vừa ngồi vào chiếu`);
+  if (v.phase !== 'betting') { if (opening && Object.keys(v.bets).length) lastBets = v.bets; draft = null; clearTimeout(betTimer); }
+  endsAt = v.msLeft === null ? null : Date.now() + v.msLeft;
   const { msLeft, v: version, ...rest } = v, key = JSON.stringify(rest);
-  if (key !== shown) { shown = key; render(); }
+  if (opening) { // shake first, and tell nobody who won until the bowl is up
+    shown = key;
+    $('bowl').className = 'shake';
+    $('msg').textContent = 'Xóc nào';
+    $('pot').textContent = '';
+    for (const b of $('doors').children) b.disabled = true;
+    reveal = setTimeout(() => { reveal = 0; if (!S) return; render(); if (S.phase === 'done' && S.players.find(p => p.id === S.you).won > 0) coins(); }, 1400);
+  } else if (key !== shown) { shown = key; if (!reveal) render(); }
   // Someone has to ask for the clock to move on; the spread keeps everyone from asking at once.
   clearTimeout(tick);
   tick = setTimeout(refresh, Math.min(15000, v.msLeft === null ? 15000 : v.msLeft + 150 + Math.random() * 500));
@@ -741,11 +925,17 @@ async function refresh() {
   if (askAgain) { askAgain = false; refresh(); }
 }
 async function leaveRoom(message = '') {
+  solo?.stop();
+  solo = null;
+  clearTimeout(reveal);
+  reveal = 0;
+  draft = lastBets = null;
   room = '';
   S = null;
   shown = '';
   clearTimeout(tick);
   socket?.close();
+  socket = null;
   history.replaceState(null, '', location.pathname);
   await start();
   $('doorError').textContent = message;
@@ -764,6 +954,101 @@ function listen() {
   ws.onclose = () => { clearInterval(beat); if (socket === ws && room) setTimeout(() => socket === ws && room && listen(), 2000); };
 }
 document.addEventListener('visibilitychange', () => document.hidden || refresh());
+
+// ---- welcome ----
+const HOW = { tienlen: 'Hết bài trước là thắng, nhớ giữ heo', poker: 'Hai lá trên tay, năm lá trên bàn', taixiu: 'Từ 11 điểm là Tài, từ 10 trở xuống là Xỉu',
+  xocdia: 'Bốn đồng, đoán chẵn hay lẻ', baucua: 'Đặt con nào, ra con đó là ăn' };
+let greeted = '';
+function hail(v) {
+  if (greeted === room) return; // once per table, not after every lost connection
+  greeted = room;
+  $('hail')?.remove();
+  const e = Object.assign(el('', text('b', `Chào mừng ${user?.name ?? 'bạn'} đến với ${GAMES[v.kind]}`, 'shine'), text('span', HOW[v.kind])), { id: 'hail' });
+  e.onanimationend = () => e.remove();
+  setTimeout(() => e.remove(), 3000);
+  $('table').append(e);
+}
+function welcome() {
+  if (sessionStorage.tc_met) return;
+  sessionStorage.tc_met = 1;
+  $('welcomeTo').textContent = user ? `Chào mừng ${user.name} quay lại với` : 'Chào mừng bạn đến với';
+  $('welcomeGames').replaceChildren(...Object.entries({ tienlen: card('2h'), poker: card('As'), taixiu: thing('taixiu', 6), xocdia: thing('xocdia', 1), baucua: thing('baucua', 1) }).map(([kind, art], i) => {
+    const li = document.createElement('li');
+    li.append(art, GAMES[kind]);
+    li.style.animationDelay = .15 + i * .09 + 's';
+    return li;
+  }));
+  $('welcome').hidden = false;
+  $('welcome').querySelector('button').focus();
+}
+$('welcome').onclick = () => {
+  $('welcome').classList.add('bye');
+  play('win', 60);
+  setTimeout(() => $('welcome').hidden = true, 450);
+  if (!user) $('name').focus();
+};
+function coins() {
+  for (let i = 0; i < 30; i++) {
+    const c = el('coin'), a = Math.random() * 2 - 1;
+    c.style.cssText = `--dx:${a * 330}px;--up:${-60 - Math.random() * 170}px;--t:${1.3 + Math.random() * .9}s;--d:${Math.random() * .35}s`;
+    $('table').append(c);
+    setTimeout(() => c.remove(), 2700);
+  }
+}
+// Counts up to a new figure instead of jumping there.
+function roll(e, to) {
+  const from = +(e.dataset.n ?? 0), t0 = performance.now();
+  if (from === to && e.textContent) return;
+  e.dataset.n = to;
+  const step = t => { if (+e.dataset.n !== to) return; const k = Math.min(1, Math.max(0, (t - t0) / 450)); e.textContent = fmt(Math.round(from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+// ---- sound: made here from noise and plain tones, so there is nothing to download ----
+let ear, loud = localStorage.tc_mute !== '1';
+addEventListener('pointerdown', () => { ear ??= new AudioContext(); if (ear.state === 'suspended') ear.resume(); }); // browsers stay silent until a touch
+function tone(pitch, at = 0, length = .25, volume = .12) {
+  const o = ear.createOscillator(), g = ear.createGain(), t = ear.currentTime + at;
+  o.type = 'triangle';
+  o.frequency.value = pitch;
+  g.gain.setValueAtTime(volume, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t + length);
+  o.connect(g).connect(ear.destination);
+  o.start(t);
+  o.stop(t + length);
+}
+function knock(pitch, at = 0, length = .07, volume = .5) {
+  const n = Math.ceil(ear.sampleRate * length), b = ear.createBuffer(1, n, ear.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  const s = ear.createBufferSource(), f = ear.createBiquadFilter(), g = ear.createGain();
+  s.buffer = b;
+  Object.assign(f, { type: 'bandpass' });
+  f.frequency.value = pitch;
+  g.gain.value = volume;
+  s.connect(f).connect(g).connect(ear.destination);
+  s.start(ear.currentTime + at);
+}
+const SOUNDS = {
+  card: () => knock(1500),
+  chip: () => { knock(4200, 0, .05); knock(5200, .05, .04); },
+  turn: () => { tone(660); tone(880, .12, .35); },
+  tick: () => tone(1250, 0, .06, .08),
+  win: () => [523, 659, 784, 1047].forEach((p, i) => tone(p, i * .09, .4)),
+  shake: () => { for (let i = 0; i < 13; i++) knock(2600 + Math.random() * 2200, i * .1 + Math.random() * .04, .05, .6); },
+};
+function play(name, wait = 0) { if (loud && ear) setTimeout(SOUNDS[name], wait); }
+function hear(was, now) {
+  if (!was || was.kind !== now.kind) return;
+  const mine = v => v.players.find(p => p.id === v.you), staked = v => v.players.reduce((n, p) => n + (p.bet ?? 0), 0);
+  const opening = was.phase === 'betting' && now.phase === 'done';
+  if (opening) play('shake');
+  else if ((was.pile?.cards.join() !== now.pile?.cards.join() && now.pile) || now.board?.length > was.board?.length) play('card');
+  else if (staked(now) > staked(was)) play('chip');
+  if (now.phase === 'done' && was.phase !== 'done' && mine(now).won > 0) play('win', opening ? 1500 : 250);
+  if (now.turn === now.you && was.turn !== now.you) { play('turn', 150); navigator.vibrate?.(120); }
+}
+$('sound').onclick = () => { loud = !loud; localStorage.tc_mute = loud ? '' : '1'; $('sound').setAttribute('aria-pressed', loud); play('chip'); };
+$('sound').setAttribute('aria-pressed', loud);
 
 // ---- table ----
 // Card faces are drawn here: corner index and pips for the big ones, a jumbo index for small ones.
@@ -846,6 +1131,39 @@ function chipStack(amount) {
   return s;
 }
 
+// ---- dice, coins and the six beasts of Bầu Cua, in a 64 x 64 box ----
+const PIPS = { 1: [[32, 32]], 2: [[18, 18], [46, 46]], 3: [[17, 17], [32, 32], [47, 47]], 4: [[19, 19], [45, 19], [19, 45], [45, 45]],
+  5: [[18, 18], [46, 18], [32, 32], [18, 46], [46, 46]], 6: [[19, 16], [45, 16], [19, 32], [45, 32], [19, 48], [45, 48]] };
+const ink = 'stroke="#2a1712" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"';
+const both = half => `${half}<g transform="matrix(-1 0 0 1 64 0)">${half}</g>`;
+const BEASTS = [
+  `<path fill="none" stroke="#4c7a2c" stroke-width="3" stroke-linecap="round" d="M32 13q0-7 8-8"/><path fill="#6fa13c" ${ink} d="M33 11q-13-9-19 1 11 5 19-1z"/>
+   <path fill="#e9a52d" ${ink} d="M32 11c-7 0-11 5-11 10 0 4 3 6 1 9-6 4-9 8-9 14 0 9 8 15 19 15s19-6 19-15c0-6-3-10-9-14-2-3 1-5 1-9 0-5-4-10-11-10z"/>
+   <path fill="#c2283c" ${ink} d="M21 28q11 5 22 0l2 4q-13 6-26 0z"/><path fill="none" stroke="#fbe3a2" stroke-width="3" stroke-linecap="round" d="M20 45q0-5 4-7"/>`,
+  `${both(`<path fill="none" stroke="#b3301f" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round" d="M19 42 8 39 5 46M20 47 10 49 8 55M23 51 16 56 16 60M20 36 11 29"/>
+   <path fill="#e2492f" ${ink} d="M13 31C4 29 2 18 9 10q-1 7 4 9 2-6 6-8c4 8 2 17-6 20z"/><path stroke="#b3301f" stroke-width="2.500" d="M27 33V26"/><circle cx="27" cy="25" r="2.800" fill="#1c1210"/>`)}
+   <path fill="#e2492f" ${ink} d="M14 42q2-11 18-11t18 11-18 14-18-14z"/><path fill="none" stroke="#ffb08e" stroke-width="2.500" stroke-linecap="round" d="M22 38q4-3 9-3"/><path fill="none" ${ink} d="M27 48q5 3 10 0"/>`,
+  `<path fill="none" stroke="#c4502c" stroke-width="1.800" stroke-linecap="round" d="M47 17Q58 14 60 3M46 15Q50 8 47 2M30 35l8 5M27 41l8 5M29 47l6 6M33 30l8 3"/>
+   <path fill="#f07f4a" ${ink} d="M52 21Q46 10 34 11 12 14 12 35 13 53 32 56l4-9Q24 45 25 35 27 25 38 27q9 1 14-6z"/>
+   <path fill="#c4502c" ${ink} d="M31 56 47 47q3 4 0 7 4 1 4 6-10 2-20-4z"/><path fill="none" ${ink} d="M32 12q-1 8 3 14M21 17q1 8 7 11M14 26l12 5M12 38l13 0M17 48l10-6"/><circle cx="44" cy="19" r="2.400" fill="#1c1210"/>`,
+  `<path fill="#2f6fb5" ${ink} d="M44 32 60 18q-4 14 0 28z"/><path fill="#2f6fb5" ${ink} d="M22 21q8-11 19-8l-2 12zM26 45q4 10 13 9l1-12z"/>
+   <path fill="#4a96d9" ${ink} d="M4 34Q14 17 30 18q14 2 20 14-7 14-21 15Q12 47 4 34z"/><path fill="none" stroke="#d6ecff" stroke-width="2" stroke-linecap="round" d="M27 27q4 6 0 12M34 26q4 7 0 14M41 28q3 5 0 9"/>
+   <path fill="none" ${ink} d="M20 24q5 9 0 18M5 36q4 1 6 0"/><circle cx="13" cy="31" r="3.300" fill="#fff" ${ink}/><circle cx="12.600" cy="31" r="1.500" fill="#1c1210"/>`,
+  `<path fill="#1f5b46" ${ink} d="M40 36Q42 12 60 12 50 18 60 22 52 25 60 32 52 32 56 42q-8 6-16 2z"/><path fill="none" stroke="#e09a24" stroke-width="3" stroke-linecap="round" d="M30 50V60M38 50V60M26 60h7M35 60h7"/>
+   <path fill="#c8502a" ${ink} d="M17 20Q19 9 28 12q8 4 7 16 6 7 15 6 2 18-15 19-17 0-18-17z"/><path fill="#e7a63a" ${ink} d="M17 24q-1 13 5 18 9-2 9-13-5-8-14-5z"/>
+   <path fill="#d8222f" ${ink} d="M18 13q-4-7 2-8 1-4 5-1 5-3 5 2 5 1 1 7-7-3-13 0zM17 23q-5 4-2 9 5-2 4-8z"/><path fill="#f0b429" ${ink} d="M17 16 7 20l10 4z"/><circle cx="23" cy="17" r="2" fill="#1c1210"/><path fill="#8e2f1a" ${ink} d="M32 36q6 5 14 3-3 9-11 8-5-3-3-11z"/>`,
+  `${both(`<path fill="none" stroke="#7a4a22" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" d="M27 25Q24 16 14 14 9 11 9 4M18 15Q18 8 22 4M12 11 4 12"/><path fill="#b5713a" ${ink} d="M23 30Q12 22 6 27q4 9 17 9z"/>`)}
+   <path fill="#c98445" ${ink} d="M32 22q-11 0-11 11 0 9 4 14 1 12 7 12t7-12q4-5 4-14 0-11-11-11z"/><path fill="#f3dcb8" d="M32 43q-5 1-5 7 1 8 5 8t5-8q0-6-5-7z"/><path fill="#f3dcb8" d="M32 25l3 6-3 4-3-4z"/>
+   ${both('<circle cx="26" cy="37" r="2.300" fill="#1c1210"/>')}<path fill="#2a1712" d="M28.500 51h7l-3.500 4z"/>`,
+];
+const svg = inside => { const e = text('span', '', 'thing'); e.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${inside}</svg>`; return e; };
+const block = inside => svg(`<rect x="2" y="4" width="60" height="59" rx="12" fill="#9c8f7c"/><rect x="2" y="1" width="60" height="59" rx="12" fill="#fdfaf2"/>${inside}`);
+function thing(kind, n) {
+  if (kind === 'taixiu') return block(PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y - 1.5}" r="${n === 1 ? 10 : 5.6}" fill="${n === 1 || n === 4 ? '#c4122f' : '#1b1517'}"/>`).join(''));
+  if (kind === 'xocdia') return svg(`<circle cx="32" cy="34" r="29" fill="#0004"/><circle cx="32" cy="32" r="29" fill="${n ? '#c21f32' : '#fffdf6'}" stroke="${n ? '#7c0f1f' : '#b9ad99'}" stroke-width="2.500"/><circle cx="32" cy="32" r="20" fill="none" stroke="${n ? '#ffffff66' : '#0000001f'}" stroke-width="2"/>`);
+  return block(`<g transform="translate(7 5.500) scale(.78)">${BEASTS[n]}</g>`);
+}
+
 function avatar(name) {
   const a = text('span', [...name][0].toUpperCase(), 'face');
   a.style.setProperty('--hue', [...name].reduce((n, ch) => n * 31 + ch.codePointAt(0) & 1023, 7) % 360);
@@ -854,9 +1172,9 @@ function avatar(name) {
 }
 function plate(p) {
   const money = !p.won ? '' : S.kind === 'poker' ? `Thắng ${fmt(p.won)}` : (p.won > 0 ? '+' : '−') + fmt(Math.abs(p.won));
-  const status = p.handName || [p.place, money].filter(Boolean).join(' ') || p.last || (p.sitOut ? 'Đang nghỉ' : !p.online ? 'Mất mạng' : '');
+  const status = p.handName || [p.place, money].filter(Boolean).join(' ') || (S.phase === 'betting' && p.bet ? `Đặt ${fmt(p.bet)}` : p.last) || (p.sitOut ? 'Đang nghỉ' : !p.online ? 'Mất mạng' : '');
   const box = el('plate', avatar(p.name), text('b', p.name), text('span', fmt(p.stack) + ' chip', 'num'), text('span', status || '\u00a0'));
-  if (S.turn === p.id && S.msLeft !== null) {
+  if ((S.turn === p.id || S.phase === 'betting' && p.id === S.you) && S.msLeft !== null) {
     const clock = el('clock');
     clock.style.animationDuration = S.turnMs + 'ms';
     clock.style.animationDelay = S.msLeft - S.turnMs + 'ms';
@@ -867,8 +1185,9 @@ function plate(p) {
   if (S.button === p.seat && p.dealt) wrap.append(el('dealer', 'D'));
   return wrap;
 }
-const flags = p => (p.out ? ' out' : '') + (S.turn === p.id ? ' turn' : '') + ((S.kind === 'poker' ? p.won : S.phase === 'done' && p.place === 'Nhất') ? ' win' : '');
+const flags = p => (p.out ? ' out' : '') + (S.turn === p.id ? ' turn' : '') + ((S.kind !== 'tienlen' ? p.won > 0 : S.phase === 'done' && p.place === 'Nhất') ? ' win' : '');
 function hand(p) {
+  if (isDice(S.kind)) return '';
   if (S.kind === 'poker') return el('hand', ...(p.dealt ? p.cards ?? [null, null] : []).map(c => card(c)));
   const back = card(null);
   back.classList.add('count');
@@ -893,38 +1212,44 @@ function showBoard(cards, slots) {
 }
 
 function render() {
-  const me = S.players.find(p => p.id === S.you), myTurn = S.turn === S.you && !S.paused, tl = S.kind === 'tienlen';
+  const me = S.players.find(p => p.id === S.you), myTurn = S.turn === S.you && !S.paused, tl = S.kind === 'tienlen', dice = isDice(S.kind);
   const i = S.players.indexOf(me);
   const others = [...S.players.slice(i + 1), ...S.players.slice(0, i)];
   const inHand = S.phase === 'playing' || S.phase === 'runout';
   $('door').hidden = true;
   $('room').hidden = false;
-  $('dock').className = tl ? 'tl' : '';
-  $('felt').className = tl ? 'top' : 'top jade';
+  $('dock').className = tl ? 'tl' : dice ? 'dc' : '';
+  $('table').className = (dice ? 'dicey' : '') + (S.kind === 'taixiu' ? ' flash' : '');
+  $('led').hidden = S.kind !== 'taixiu';
+  $('felt').className = cloth(S.kind);
   backLabel();
   document.title = myTurn ? 'Tới lượt bạn!' : 'Đắp Chiếu';
-  $('roomCode').textContent = `${tl ? 'Tiến Lên' : 'Poker'} ${S.code}`;
+  $('roomCode').textContent = `${GAMES[S.kind]} ${S.code}`;
+  $('copy').hidden = !!solo;
+  if (solo) $('room').querySelector('.admin').hidden = true;
+  $('start').textContent = dice ? 'Bắt đầu' : 'Chia bài';
 
   $('seats').replaceChildren(...others.map((p, k) => el(`seat at ${SLOTS[others.length][k]}${flags(p)}`, hand(p), plate(p))),
-    ...S.players.filter(p => p.bet).map(p => el('bet at num ' + (p === me ? 'me' : SLOTS[others.length][others.indexOf(p)]), chipStack(p.bet), fmt(p.bet))));
+    ...S.players.filter(p => p.bet && !dice).map(p => el('bet at num ' + (p === me ? 'me' : SLOTS[others.length][others.indexOf(p)]), chipStack(p.bet), fmt(p.bet))));
   $('me').className = flags(me);
-  $('me').replaceChildren(...(!tl && me.dealt ? [hand(me)] : []), plate(me));
+  $('me').replaceChildren(...(S.kind === 'poker' && me.dealt ? [hand(me)] : []), plate(me));
   $('start').hidden = !S.canStart;
   $('boardPos').hidden = S.phase === 'idle';
   $('mine').hidden = !tl;
-  const mat = tl ? tienLen(me, myTurn) : poker(myTurn);
+  $('doors').hidden = $('stakes').hidden = $('bets').hidden = $('trail').hidden = !dice;
+  const mat = tl ? tienLen(me, myTurn) : dice ? diceTable(me) : poker(myTurn);
   $('msg').textContent = S.phase !== 'idle' ? mat
     : S.canStart ? `${S.players.length} người đã vào bàn`
-    : S.players.length < 2 ? 'Bấm "Mời bạn" để lấy link gửi cho bạn bè' : 'Chờ đủ 2 người có chip để chia bài';
+    : dice ? 'Cần có người còn chip để bắt đầu' : S.players.length < 2 ? 'Bấm "Mời bạn" để lấy link gửi cho bạn bè' : 'Chờ đủ 2 người có chip để chia bài';
 
-  const broke = !me.stack && S.phase !== 'done' && !(inHand && me.dealt && (tl ? me.count : !me.out));
+  const broke = !me.stack && S.phase !== 'done' && !(dice ? me.bet : inHand && me.dealt && (tl ? me.count : !me.out));
   $('back').hidden = !me.sitOut || S.paused;
-  $('wait').hidden = myTurn && !S.options.onlyChop;
-  $('wait').textContent = S.paused ? 'Admin đang tạm dừng bàn' : me.sitOut ? 'Bạn hết giờ nên đang được cho nghỉ' : broke ? 'Bạn đã hết chip, nhờ admin cộng thêm'
+  $('wait').hidden = myTurn && !S.options.onlyChop || dice && S.phase !== 'idle' && !S.paused && !me.sitOut && !broke;
+  $('wait').textContent = S.paused ? 'Admin đang tạm dừng bàn' : me.sitOut ? dice ? 'Bạn đang nghỉ' : 'Bạn hết giờ nên đang được cho nghỉ' : broke ? 'Bạn đã hết chip, nhờ admin cộng thêm'
     : myTurn ? 'Bạn có thể chặt bằng 4 đôi thông'
     : inHand && !me.dealt ? 'Bạn sẽ được chia bài ở ván sau'
     : S.turn ? `Đang chờ ${nameOf(S.turn)}` : S.phase === 'runout' ? 'Tất tay, lật bài chung'
-    : S.phase === 'done' ? 'Sắp sang ván mới' : tl ? `Mức cược ${S.stake}` : `Mức cược mù ${S.blinds.join('/')}`;
+    : S.phase === 'done' ? 'Sắp sang ván mới' : dice ? 'Chip thắng thua tính với nhà cái' : tl ? `Mức cược ${S.stake}` : `Mức cược mù ${S.blinds.join('/')}`;
 }
 
 function poker(myTurn) {
@@ -983,6 +1308,153 @@ function tienLen(me, myTurn) {
   return S.turn ? `${nameOf(S.turn)} được ra bài` : '';
 }
 
+// ---- dice ----
+let draft = null, lastBets = null, betTimer, line = Promise.resolve(), stake = 100;
+const total = bets => Object.values(bets).reduce((a, b) => a + b, 0);
+const mayBet = () => S?.phase === 'betting' && !S.paused && !reveal;
+
+// Taps count at once here and are sent together a moment later, one request at a time so they cannot overtake each other.
+function setBets(bets) {
+  draft = bets;
+  clearTimeout(betTimer);
+  betTimer = setTimeout(sendBets, endsAt !== null && endsAt - Date.now() < 2000 ? 0 : 450);
+  play('chip');
+  render();
+}
+function sendBets() {
+  clearTimeout(betTimer);
+  return line = line.then(async () => {
+    const bets = draft;
+    if (!bets || !room) return;
+    try {
+      const v = await api('act', { room, type: 'bet', bets });
+      if (draft === bets) draft = null;
+      show(v);
+    } catch (e) {
+      if (draft === bets) draft = null;
+      toast(e.message);
+      if (S && !reveal) render();
+      refresh();
+    }
+  });
+}
+function bet(door) {
+  if (!mayBet()) return;
+  const me = S.players.find(p => p.id === S.you), bets = { ...draft ?? S.bets }, left = me.stack + me.bet - total(bets), add = Math.min(stake, left);
+  if (!add) return toast('Bạn không còn đủ chip');
+  bets[door] = (bets[door] ?? 0) + add;
+  setBets(bets);
+}
+
+// Where each die lies on the dish. The turn comes from the throw itself, so everyone sees the same thing.
+const LIE = { 3: [[34, 38], [65, 42], [48, 67]], 4: [[36, 36], [65, 37], [37, 65], [64, 65]] };
+function diceTable(me) {
+  const kind = S.kind, bets = draft ?? S.bets, betting = S.phase === 'betting', done = S.phase === 'done', board = $('boardPos');
+  $('moves').hidden = $('size').hidden = $('throws').hidden = true;
+  board.className = 'at';
+  if (!$('dish')) board.replaceChildren(Object.assign(el(''), { id: 'dish' }));
+  if (!$('bowl')) $('dish').append(el('dice'), Object.assign(el(done ? 'off' : ''), { id: 'bowl' }));
+  delete board.dataset.key; // the card board has to draw itself afresh after this
+  delete board.dataset.cards;
+  const round = S.history.length + S.dice.join();
+  if ($('dish').dataset.round !== round) {
+    $('dish').dataset.round = round;
+    if (S.dice.length) $('dish').firstChild.replaceChildren(...S.dice.map((n, i) => {
+      const e = thing(kind, n), [x, y] = LIE[S.dice.length][i];
+      e.style.cssText = `--x:${x}%;--y:${y}%;--turn:${(n * 37 + i * 53 + S.dice[0] * 19) % 60 - 30}deg`;
+      return e;
+    }));
+  }
+  $('bowl').className = done ? 'off' : $('bowl').classList.contains('hurry') && betting ? 'hurry' : '';
+
+  $('doors').className = kind;
+  const can = mayBet();
+  if ($('doors').dataset.kind !== kind) {
+    $('doors').dataset.kind = kind;
+    $('doors').replaceChildren(...S.doors.map(d => {
+      const b = text('button', '');
+      b.onclick = () => bet(d.id);
+      if (kind === 'baucua') b.append(thing(kind, +d.id));
+      b.append(text('b', d.name));
+      if (/\d/.test(d.id) && kind === 'xocdia') { const n = +d.id.at(-1), red = d.id.startsWith('do') ? n : 4 - n; b.append(text('span', '', 'coins')); b.lastChild.append(...[0, 1, 2, 3].map(i => thing(kind, +(i < red)))); }
+      b.append(text('small', kind === 'baucua' ? '' : d.about), ...(kind === 'taixiu' ? [text('span', '0', 'pool num')] : []), text('em', '', 'num'));
+      return b;
+    }));
+  }
+  S.doors.forEach((d, i) => {
+    const b = $('doors').children[i], mine = bets[d.id] ?? 0, all = d.total - (S.bets[d.id] ?? 0) + mine;
+    b.disabled = !can;
+    b.className = (mine ? 'mine' : '') + (d.hit ? ' hit' : done && mine ? ' lost' : '');
+    b.querySelector('em').textContent = mine ? (kind === 'taixiu' ? 'Bạn ' : '') + fmt(mine) : '';
+    if (kind === 'taixiu') roll(b.querySelector('.pool'), all);
+    if (kind === 'baucua') b.querySelector('small').textContent = all ? `Bàn ${fmt(all)}` : '';
+    b.setAttribute('aria-label', `${d.name}, ${d.about}${mine ? `, bạn đặt ${fmt(mine)}` : ''}`);
+  });
+
+  if (!$('stakes').children.length) $('stakes').append(...[100, 500, 1000, 5000, 10000, Infinity].map(n => {
+    const b = text('button', n === Infinity ? 'Tất cả' : fmt(n), 'num');
+    b.onclick = () => { stake = n; for (const x of $('stakes').children) x.setAttribute('aria-pressed', x === b); };
+    b.setAttribute('aria-pressed', n === stake);
+    return b;
+  }));
+  $('clear').disabled = !can || !total(bets);
+  $('again').disabled = !can || !lastBets || !!total(bets) || total(lastBets) > me.stack + me.bet;
+  $('open').disabled = !can || S.ready;
+  $('open').textContent = S.ready && betting ? 'Đang chờ' : 'Mở bát';
+
+  // My own plate already counts what is still on its way to the server.
+  $('me').replaceChildren(plate({ ...me, stack: me.stack + me.bet - total(bets), bet: total(bets) }));
+  $('trail').replaceChildren(...S.history.slice(-(kind === 'baucua' ? 5 : 12)).map(dice => {
+    if (kind === 'baucua') { const e = document.createElement('span'); e.append(...dice.map(n => thing(kind, n))); return e; }
+    const n = dice.reduce((a, b) => a + b, 0), same = kind === 'taixiu' && dice.every(d => d === dice[0]);
+    return text('i', same ? 'B' : n, same ? 'rare' : (kind === 'taixiu' ? n > 10 : n % 2) ? 'dark' : '');
+  }));
+  $('trail').setAttribute('aria-label', 'Các ván trước');
+  $('pot').textContent = done ? S.note : '';
+  if (kind === 'taixiu') {
+    const lucky = done ? S.players.filter(p => p.won > 0).map(p => `${p.name} vừa ăn ${fmt(p.won)} chip.`) : S.doors.filter(d => d.people).map(d => `${d.people} người đang theo ${d.name}.`);
+    const news = ['Chào mừng đến với Tài Xỉu Đắp Chiếu!', ...lucky, 'Ra bão ăn gấp 30 lần.', 'Chip chỉ để chơi vui.'].join('   ✦   ');
+    if ($('led').textContent !== news) $('led').firstChild.textContent = news;
+  }
+  countDown();
+  const stack = `Bạn còn ${fmt(me.stack + me.bet - total(bets))} chip`;
+  if (done) return me.bet ? me.won ? `Bạn ${me.won > 0 ? 'thắng' : 'thua'} ${fmt(Math.abs(me.won))}` : 'Bạn hòa vốn' : 'Ván này bạn không đặt';
+  return betting ? stack : '';
+}
+function countDown() {
+  if (S?.phase !== 'betting' || reveal) return;
+  const left = endsAt === null ? '?' : Math.max(0, Math.ceil((endsAt - Date.now()) / 1000)), s = endsAt === null || S.kind === 'taixiu' ? 'Đặt cược' : `Đặt cược ${left}`;
+  if ($('bowl').dataset.left !== String(left)) {
+    $('bowl').dataset.left = left;
+    $('bowl').classList.toggle('hurry', left <= 5); // '?' is never under five
+    if (left <= 5 && left > 0) play('tick');
+  }
+  if ($('pot').textContent !== s) $('pot').textContent = s;
+}
+setInterval(countDown, 250);
+$('clear').onclick = () => setBets({});
+$('again').onclick = () => setBets({ ...lastBets });
+$('open').onclick = async () => { await sendBets(); if (mayBet()) await send('open'); };
+
+// ---- hints: each press shows the next best set ----
+let hinted = '', hintAt = 0;
+$('hint').onclick = async () => {
+  let rate, parse;
+  try { ({ rate, parse } = await import('./bot.js')); } catch { return toast('Chưa tải được gợi ý, thử lại'); }
+  if (!S?.options || S.kind !== 'tienlen') return;
+  const cards = S.players.find(p => p.id === S.you).cards, { list, pass } = rate(cards,
+    { top: S.open ? parse(S.pile.cards) : null, mustPlay: S.options.mustPlay, onlyChop: S.options.onlyChop }, S.players.filter(p => p.id !== S.you && p.count).map(p => p.count));
+  if (!list.length) return toast('Không có bài nào chặn được');
+  const key = cards.join() + S.pile?.cards.join();
+  hintAt = key === hinted ? (hintAt + 1) % list.length : 0;
+  hinted = key;
+  if (S.open && !hintAt && list[0].score >= pass) toast('Chặn được, nhưng bỏ lượt có thể lợi hơn');
+  picked.clear();
+  for (const c of list[hintAt].cards) picked.add(c);
+  [...$('mine').children].forEach((b, i) => b.setAttribute('aria-pressed', picked.has(cards[i])));
+  $('throw').disabled = false;
+};
+
 function showAmount() {
   const n = +$('amount').value;
   $('raise').textContent = n === S.options.maxTo ? `Tất tay ${fmt(n)}` : `${S.currentBet ? 'Tố lên' : 'Cược'} ${fmt(n)}`;
@@ -1003,7 +1475,7 @@ $('pass').onclick = () => send('pass');
 $('throw').onclick = () => send('play', { cards: [...picked] });
 $('start').onclick = () => send('start');
 $('back').onclick = () => send('back');
-arm($('leave'), () => S.phase === 'playing' && S.players.find(p => p.id === S.you).dealt ? 'Chịu thua, rời bàn' : 'Bấm lần nữa', async () => {
+arm($('leave'), () => !solo && S.phase === 'playing' && S.players.find(p => p.id === S.you).dealt ? 'Chịu thua, rời bàn' : 'Bấm lần nữa', async () => {
   await api('act', { room, type: 'leave' }).catch(e => toast(e.message));
   await leaveRoom();
 });
@@ -1033,6 +1505,8 @@ for (const [game, things] of Object.entries(LAID)) for (const [what, x, y, turn]
   e.style.setProperty('--turn', turn + 'deg');
   document.querySelector(`.games [value=${game}] .top`).append(e);
 }
+for (const [game, faces] of [['taixiu', [5, 1, 6]], ['xocdia', [1, 0, 1, 1]], ['baucua', [0, 1, 3]]])
+  document.querySelector(`.games [value=${game}] .top`).append(...faces.map(n => thing(game, n)));
 // Mother-of-pearl inlay: a lotus inside a ring of lozenges, the four suits at its heart. Each piece catches the light a little differently.
 const ring = (n, piece) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${360 / n * i})" opacity="${[1, .62, .84, .48, .72][i * 7 % 5]}">${piece(i)}</g>`).join('');
 // The drawing is a mask over one sheet of pearl, so its colours run across the whole emblem.

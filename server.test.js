@@ -280,3 +280,54 @@ test('the control room plays out tables nobody is watching', async () => {
   assert.deepEqual((await boss('floor')).tables, [], 'a table everyone left is closed');
   assert.equal((await an('me')).chips + (await binh('me')).chips, 20000);
 });
+
+test('dice: one person can play, bets are banked once and a late arrival may bet', async () => {
+  const w = world(), an = await w.user('An'), binh = await w.user('Bình');
+  const { room } = await an('create', { game: 'baucua' });
+  assert.equal((await an('act', { room, type: 'start' })).phase, 'betting');
+  await binh('join', { room });
+  const bet = (who, bets) => who('act', { room, type: 'bet', bets });
+  assert.equal((await bet(an, { 0: 20_000 })).status, 400);
+  await bet(an, { 0: 1000 });
+  const mid = (await bet(binh, { 1: 500, 2: 500 }));
+  assert.equal(mid.doors[0].total, 1000);
+  assert.deepEqual(mid.bets, { 1: 500, 2: 500 });
+  assert.deepEqual(mid.dice, []);
+  w.now += 21_000;
+  const end = (await an('state', { room }));
+  assert.equal(end.phase, 'done');
+  for (const who of [an, binh]) {
+    const me = (await who('state', { room })), p = me.players.find(x => x.id === me.you);
+    const won = Object.entries(me.bets).reduce((s, [d, n]) => s + n * (me.dice.filter(x => x === +d).length || -1), 0);
+    assert.equal(p.won, won);
+    assert.equal((await who('me')).chips, 10_000 + won);
+  }
+});
+
+test('dice: leaving or closing before the bowl opens costs nothing', async () => {
+  const w = world(), an = await w.user('An'), binh = await w.user('Bình');
+  const { room } = (await an('create', { game: 'taixiu' }));
+  await binh('join', { room });
+  await an('act', { room, type: 'start' });
+  await an('act', { room, type: 'bet', bets: { tai: 3000 } });
+  await binh('act', { room, type: 'bet', bets: { xiu: 3000 } });
+  await binh('act', { room, type: 'leave' });
+  assert.deepEqual([(await binh('me')).chips, (await binh('me')).room], [10_000, null]);
+  await an('control', { room, type: 'close' });
+  assert.equal((await an('me')).chips, 10_000);
+});
+
+test('a practice table sends the page the same fields as a real one', async () => {
+  const { Practice } = await import('./practice.js');
+  for (const kind of ['tienlen', 'poker', 'taixiu', 'xocdia', 'baucua']) {
+    const w = world(), an = await w.user('An'), binh = await w.user('Bình');
+    const { room } = (await an('create', { game: kind }));
+    await binh('join', { room });
+    const { status, ...real } = await an('act', { room, type: 'start' });
+    let mine;
+    new Practice(kind, 'An', { show: v => mine ??= v }).stop();
+    const keys = o => Object.keys(o).sort().join();
+    assert.equal(keys(mine), keys(real), kind);
+    assert.equal(keys(mine.players[0]), keys(real.players[0]), kind);
+  }
+});
