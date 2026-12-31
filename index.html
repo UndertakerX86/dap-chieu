@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đắp Chiếu</title>
 <meta name="theme-color" content="#0b090c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Đắp Chiếu">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23170f16'/><path d='M16 4l9 12-9 12-9-12z' fill='%23e6dcc6'/><path d='M16 10l4.500 6-4.500 6-4.500-6z' fill='%23a51c34'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,8 +107,9 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 }
 
 /* ---- room ---- */
-#room { overflow: clip; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+#room { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: clip; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 #bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; }
+html:has(#room:not([hidden])) { overflow: hidden; overscroll-behavior: none; } /* no pull-to-refresh in the middle of a hand */
 #bar > * { white-space: nowrap; }
 #bar strong { font-size: 18px; font-weight: 600; margin-right: auto; }
 #table { position: relative; width: min(1180px, 100%); margin: 0 auto; }
@@ -183,10 +189,10 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 .top.gold::before { background: linear-gradient(#ffe88f, #c98a12 30%, #7a4604 62%, #e9b23a); }
 .flash { background: radial-gradient(closest-side, #a01838, #5a082080 70%, #0000); }
 .flash #dish { box-shadow: 0 0 0 4px #7a4604, 0 0 0 19px #e3a728, 0 0 0 22px #fff2b0, 0 0 60px 26px #ffb52e80; }
-.flash #boardPos::before { content: ''; position: absolute; z-index: -1; inset: -62%; border-radius: 50%; background: repeating-conic-gradient(#ffd75e80 0 7deg, #0000 9deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 45%, #0000); mask: radial-gradient(closest-side, #000 45%, #0000); animation: spin 26s linear infinite; }
-.flash #boardPos::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 9px dotted #fffbe2; filter: drop-shadow(0 0 5px #fff3a0); pointer-events: none; animation: bulbs .9s steps(1) infinite; }
+.flash #boardPos::before { content: ''; position: absolute; z-index: -1; inset: -62%; border-radius: 50%; background: repeating-conic-gradient(#ffd75e80 0 7deg, #0000 9deg 20deg); -webkit-mask: radial-gradient(closest-side, #000 45%, #0000); mask: radial-gradient(closest-side, #000 45%, #0000); animation: spin 26s linear infinite; will-change: transform; }
+.flash #boardPos::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 9px dotted #fffbe2; pointer-events: none; will-change: transform, opacity; animation: bulbs .9s steps(1) infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
-@keyframes bulbs { 50% { border-color: #ff5a4a; transform: rotate(7deg); } }
+@keyframes bulbs { 50% { opacity: .55; transform: rotate(7deg); } }
 .flash #bowl { display: grid; place-items: center; background: radial-gradient(circle, #0000 0 44%, #f3c545 45% 48%, #0000 49%), radial-gradient(circle at 38% 28%, #ff7a6a, #c4142f 38%, #5c0616); box-shadow: inset 0 0 0 5px #f3c545, 0 12px 22px #000b; }
 .flash #bowl::after { content: attr(data-left); font-size: 56px; font-weight: 700; line-height: 1; color: #ffe684; text-shadow: 0 2px 0 #7a4604, 0 0 18px #ffcf4a; font-variant-numeric: tabular-nums; }
 .flash #bowl.hurry::after { color: #fff; animation: beat .5s ease-out infinite; }
@@ -199,9 +205,9 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #doors.taixiu button:nth-child(2) { background: radial-gradient(ellipse at 50% 0, #9b3be0, #45108a 70%, #25064f); }
 #doors.taixiu button:nth-child(3) { background: radial-gradient(ellipse at 50% 0, #2a7fe0, #0b3a86 70%, #051d4a); }
 @media (hover: hover) { #doors.taixiu button:hover:enabled { filter: brightness(1.18); } }
-#doors.taixiu button::before { content: ''; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(100deg, #0000, #ffffff59, #0000); animation: sheen 3.6s ease-in-out infinite; }
+#doors.taixiu button::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(100deg, #0000, #ffffff59, #0000); transform: translateX(-150%); will-change: transform; animation: sheen 3.6s ease-in-out infinite; }
 #doors.taixiu button:nth-child(2)::before { animation-delay: .5s; } #doors.taixiu button:nth-child(3)::before { animation-delay: 1s; }
-@keyframes sheen { 45%, to { left: 130%; } }
+@keyframes sheen { 45%, to { transform: translateX(325%); } }
 #doors.taixiu b { font: 700 46px/1.15 'Hanken Grotesk', system-ui, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
 #doors.taixiu button:nth-child(2) b { font-size: 34px; }
 #doors.taixiu small { color: #ffe9c4; } #doors.taixiu .pool { font-size: 18px; font-weight: 700; color: #ffe684; }
@@ -209,7 +215,7 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #doors.taixiu .hit { animation: won .5s ease-in-out infinite alternate; } #doors.taixiu .lost { filter: grayscale(.7); }
 @keyframes won { from { box-shadow: 0 0 6px #ffd75e; } to { box-shadow: 0 0 0 3px #fff6c4, 0 0 44px #ffd75e; } }
 #led { position: absolute; z-index: 2; left: 50%; bottom: 8.500%; width: min(44%, 460px); transform: translateX(-50%); overflow: hidden; padding: 4px 0; border: 2px solid #e3a728; border-radius: 9px; background: #160206; color: #ffd84f; font-size: 14px; font-weight: 600; white-space: nowrap; }
-#led span { display: inline-block; padding-left: 100%; animation: run 16s linear infinite; }
+#led span { display: inline-block; will-change: transform; padding-left: 100%; animation: run 16s linear infinite; }
 @keyframes run { to { transform: translateX(-100%); } }
 .coin { position: absolute; z-index: 4; left: 50%; top: 40%; width: 24px; height: 24px; border-radius: 50%; pointer-events: none; border: 3px solid #b87708; background: radial-gradient(circle at 35% 30%, #fffbd6, #ffd23f 50%, #d18d0c); animation: fly var(--t) cubic-bezier(.2, .6, .5, 1) var(--d) both; }
 @keyframes fly { 0% { transform: scale(.2); opacity: 0; } 12% { opacity: 1; } 45% { transform: translate(var(--dx), var(--up)) rotateY(540deg); } 100% { transform: translate(calc(var(--dx) * 1.35), 420px) rotateY(1440deg); opacity: 0; } }
@@ -249,7 +255,7 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #trail i.dark { background: #a51c34; color: #fff; } #trail i.rare { background: #e0aa3e; }
 #trail span { display: flex; padding: 2px; border-radius: 6px; background: #0004; } #trail .thing { width: 19px; }
 #doors { flex: 1; display: grid; gap: 8px; min-width: 0; }
-#doors.taixiu { grid-template-columns: 1fr .8fr 1fr; } #doors.xocdia { grid-template-columns: repeat(4, 1fr); } #doors.baucua { grid-template-columns: repeat(3, 1fr); }
+#doors.taixiu { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); } #doors.xocdia { grid-template-columns: repeat(4, minmax(0, 1fr)); } #doors.baucua { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #doors.xocdia button:nth-child(-n+2) { grid-column: span 2; }
 #doors button { position: relative; min-width: 0; min-height: 62px; padding: 7px 8px; display: grid; justify-items: center; align-content: center; gap: 1px; line-height: 1.25; background: radial-gradient(ellipse at 50% 0, #2c3a6e, #171f45); border-color: #4a5a94; }
 @media (hover: hover) { #doors:not(.taixiu) button:hover:enabled { background: radial-gradient(ellipse at 50% 0, #384a8a, #1d2856); border-color: #7f90cf; } }
@@ -261,7 +267,7 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #doors .hit { background: radial-gradient(ellipse at 50% 0, #c8324d, #7c1229); border-color: #ffd9a0; } #doors .hit small { color: #ffe3e0; }
 #doors .lost { opacity: .45 !important; }
 #doors em { min-height: 1.25em; font-style: normal; font-size: 14px; font-weight: 700; color: var(--shell); }
-#stakes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+#stakes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
 #stakes button { min-height: 40px; padding: 4px; font-size: 14px; border-radius: 20px; }
 #stakes button[aria-pressed=true] { background: var(--shell); border-color: var(--shell); color: #1d141c; }
 #bets { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; width: 100%; }
@@ -277,7 +283,7 @@ body.busy #act button { opacity: .6; pointer-events: none; }
 #me .hand { display: flex; gap: 6px; --cw: 80px; }
 #me .plate { width: 176px; }
 #me .plate b { font-size: 16px; }
-#act { flex: 1; display: grid; gap: 8px; justify-items: end; }
+#act { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: end; }
 #wait { font-weight: 500; color: var(--dim); }
 #moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(480px, 100%); }
 #moves button, #throws button, #act > button { min-height: 50px; padding: 6px 8px; }
@@ -364,9 +370,14 @@ th:last-child { text-align: right; }
   .dicey #boardPos { --x: 34%; --y: 56%; } .dicey #centre { --x: 63%; --y: 60%; } #table #dish { width: 88px; } .flash #bowl::after { font-size: 30px; } #led { display: none; }
   .flash #pot { font-size: 22px; } #dock { padding-block: 8px; } #dock > div { min-height: 92px; }
   #doors.taixiu button { min-height: 116px; } #doors.taixiu b { font-size: 30px; } #doors.taixiu button:nth-child(2) b { font-size: 24px; }
+  .seat { width: 104px; } .plate .face { display: none; } .plate { display: block; padding: 4px 8px 5px; } .plate b, .plate span { display: block; } .L2 { --x: 9%; } .R2 { --x: 91%; } .turn .plate { padding: 3px 7px 4px; }
+  #boardPos { --cw: 46px; --y: 60%; } #boardPos .card .full { display: none; } #boardPos .card .mini { display: block; } #centre { --y: 90%; } #pot { font-size: 18px; }
+  #table:not(.dicey):has(+ .tl) #centre { --x: 73%; --y: 62%; width: 22%; }
+  .seat .hand { height: 38px; --cw: 36px; }
+  #me .hand { --cw: 58px; } #me .plate { width: 132px; }
   #bar { padding-block: 4px; } #welcome { gap: 4px; } #welcome ul { margin: 0 0 6px; } #welcome h2 { font-size: 56px; }
 }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 760px) and (max-aspect-ratio: 13/10), (max-aspect-ratio: 1/1) {
   :root { --cw: 46px; }
   .card .full { display: none; }
   .card .mini, #fan .card .full { display: block; }
@@ -378,7 +389,7 @@ th:last-child { text-align: right; }
   .games .top { --cw: 27px; height: 104px; margin: 6px 2px 14px; } .games .card.back { width: 17px; }
   h1 { font-size: 54px; }
   #hello { margin: 6px 0 22px; font-size: 16px; }
-  #bar { padding: 6px 10px; gap: 6px; }
+  #bar { padding: max(6px, env(safe-area-inset-top)) 10px 6px; gap: 6px; }
   #bar strong { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   #bar button { padding: 6px 10px; font-size: 14px; }
   #felt { inset: 4% 3%; --r: 44px; --rail: 20px; }
@@ -429,7 +440,7 @@ th:last-child { text-align: right; }
   #doors.baucua button { column-gap: 7px; padding: 6px; } #doors.baucua .thing { width: 38px; }
   .dicey #boardPos { --y: 38%; } .dicey #centre { --y: 70%; } #dish { width: min(168px, 21dvh); }
   #doors small { font-size: 12px; }
-  #stakes { grid-template-columns: repeat(6, 1fr); gap: 5px; } #stakes button { font-size: 13px; }
+  #stakes { grid-template-columns: repeat(6, auto); gap: 5px; } #stakes button { font-size: 13px; padding: 4px 3px; white-space: nowrap; }
   .games.dice { gap: 8px; } .games.dice button { padding: 8px 8px 10px; font-size: 15px; } .games.dice .top { height: 58px; margin: 0 0 8px; } .games.dice .top > * { width: 19px; } .games.dice [value=xocdia] .top > * { width: 13px; }
   #trail i { min-width: 18px; height: 18px; font-size: 11px; } #trail i:nth-last-child(n+9) { display: none; } #trail .thing { width: 14px; } #trail span:nth-last-child(n+4) { display: none; }
   #control > header { padding: 10px 14px; gap: 8px 12px; }
@@ -443,6 +454,25 @@ th:last-child { text-align: right; }
   td { padding: 0; border: 0; }
   td form { justify-content: stretch; } td input:not([type=range]) { width: auto; flex: 1; min-width: 0; }
 }
+@media (max-width: 780px) and (min-aspect-ratio: 13/10) { #mine { --cw: 52px; } #mine .card + .card { margin-left: -30px; } #door { padding-inline: 24px; } #emblem { opacity: .35; } #fan { visibility: hidden; } #doors.baucua .thing { width: 32px; } #doors.baucua button { column-gap: 6px; padding: 6px; } #doors.baucua small { font-size: 12px; } #me .plate { width: 112px; } }
+@media (max-width: 640px) and (min-aspect-ratio: 13/10) { #mine .card + .card { margin-left: -35px; } .tl #act { flex-basis: 140px; } .tl #me .plate { width: 104px; } .dc #act { flex-basis: 220px; } #stakes button { font-size: 12.5px; } #doors.xocdia b { font-size: 13px; } #doors.xocdia button { padding-inline: 2px; } #doors .coins { gap: 1px; } #doors .coins .thing { width: 12px; } #moves button { font-size: 14px; } }
+/* Small phones, and tall ones while the address bar is showing */
+@media (max-width: 379px) {
+  .seat { width: 86px; } .plate { padding: 4px 4px 6px; } .turn .plate { padding: 3px 3px 5px; } .plate b { font-size: 12.5px; } .plate span { font-size: 11.5px; }
+  .L1, .L2, .L3 { --x: 14%; } .R1, .R2, .R3 { --x: 86%; }
+  #size { gap: 5px; } #size button { padding: 4px 8px; font-size: 13px; }
+  #throws button { font-size: 14px; white-space: nowrap; letter-spacing: -.01em; } .tl #me, .tl #me .plate { flex-basis: 96px; width: 96px; }
+  #doors.xocdia b { font-size: 14px; } #doors.xocdia button { padding-inline: 3px; } #doors .coins .thing { width: 13px; } #doors .coins { gap: 2px; }
+  #doors.baucua .thing { width: 32px; } #doors.baucua button { column-gap: 5px; padding: 6px 4px; } #doors.baucua small { font-size: 11px; }
+  #doors.taixiu b { font-size: 29px; } #doors.taixiu button:nth-child(2) b { font-size: 21px; } #doors.taixiu small { font-size: 11px; }
+}
+@media (max-height: 680px) and (max-aspect-ratio: 1/1) {
+  #table #dish { width: 104px; } .flash #dish { box-shadow: 0 0 0 3px #7a4604, 0 0 0 13px #e3a728, 0 0 0 15px #fff2b0, 0 0 40px 16px #ffb52e80; } .flash #boardPos::after { inset: -11px; border-width: 6px; } .flash #bowl::after { font-size: 34px; }
+  .dicey #boardPos { --y: 45%; } .dicey #centre { --y: 82%; width: 54%; font-size: 13px; } #table #pot { font-size: 18px; } #led, .dicey #trail { display: none; }
+  #doors.taixiu button { min-height: 104px; } #doors button { min-height: 56px; padding-block: 5px; } #dock > div { gap: 8px; min-height: 0; }
+  .dicey .L2, .dicey .R2 { --y: 50%; }
+}
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) { #table #dish { width: 82px; } .flash #bowl::after { font-size: 28px; } .dicey #boardPos { --y: 48%; } }
 @media (prefers-reduced-motion: reduce) { .card.new, #bowl.shake, #room *, #room *::before, #room *::after, #welcome *, #welcome::before { animation: none; } .clock { animation: drain linear forwards !important; } #led span { padding-left: 8px; } .coin, #hail { display: none; } * { transition: none !important; } }
 </style>
 </head>
@@ -657,7 +687,7 @@ function showDoor(error = '') {
   $('authSwap').textContent = registering ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký';
   $('password').autocomplete = registering ? 'new-password' : 'current-password';
   $('password').minLength = registering ? 8 : 0;
-  $('name').focus();
+  if (matchMedia('(hover: hover)').matches) $('name').focus(); // on a phone this would throw the keyboard over the page
 }
 function showAdminButtons() {
   document.querySelectorAll('.admin').forEach(b => b.hidden = !user?.admin);
@@ -931,7 +961,7 @@ function show(v) {
   const before = S, opening = before?.phase === 'betting' && v.phase === 'done';
   S = v;
   hear(before, v);
-  if (!before) hail(v);
+  if (!before) { hail(v); stayAwake(); }
   else for (const p of v.players) if (!before.players.some(x => x.id === p.id)) toast(`${p.name} vừa ngồi vào chiếu`);
   if (v.phase !== 'betting') { if (opening && Object.keys(v.bets).length) lastBets = v.bets; draft = null; clearTimeout(betTimer); }
   endsAt = v.msLeft === null ? null : Date.now() + v.msLeft;
@@ -969,6 +999,7 @@ async function leaveRoom(message = '') {
   room = '';
   S = null;
   shown = '';
+  stayAwake();
   clearTimeout(tick);
   socket?.close();
   socket = null;
@@ -989,7 +1020,13 @@ function listen() {
   };
   ws.onclose = () => { clearInterval(beat); if (socket === ws && room) setTimeout(() => socket === ws && room && listen(), 2000); };
 }
-document.addEventListener('visibilitychange', () => document.hidden || refresh());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); stayAwake(); } });
+// A phone must not go dark while its owner waits for their turn. The lock is lost whenever the page is hidden.
+let awake = null;
+async function stayAwake() {
+  if (!S) { awake?.release().catch(() => {}); awake = null; }
+  else if (!awake || awake.released) awake = await navigator.wakeLock?.request('screen').catch(() => null) ?? null;
+}
 
 // ---- welcome ----
 const HOW = { tienlen: 'Hết bài trước là thắng, nhớ giữ heo', poker: 'Hai lá trên tay, năm lá trên bàn', taixiu: 'Từ 11 điểm là Tài, từ 10 trở xuống là Xỉu',
@@ -1021,7 +1058,7 @@ $('welcome').onclick = () => {
   $('welcome').classList.add('bye');
   play('win', 60);
   setTimeout(() => $('welcome').hidden = true, 450);
-  if (!user) $('name').focus();
+  if (!user && matchMedia('(hover: hover)').matches) $('name').focus();
 };
 function coins() {
   for (let i = 0; i < 30; i++) {
