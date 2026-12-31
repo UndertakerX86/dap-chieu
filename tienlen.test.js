@@ -145,3 +145,17 @@ test('random play: chips are conserved and every hand ends', () => {
   }
   assert.ok(chops > 0, 'the run never exercised a chop');
 });
+
+test('nobody sees another hand until the game is over, then the leftovers are shown', () => {
+  const g = new TienLen();
+  for (let i = 0; i < 2; i++) g.add({ id: i, seat: i, name: 'p' + i, stack: 5000 });
+  const [a, b] = g.players;
+  g.start(g.players);
+  Object.assign(g, { phase: 'playing', turn: a, top: null, mustPlay: null, finished: [], dealt: [a, b] });
+  a.cards = ['3s'];
+  b.cards = ['4s', '2h'];
+  assert.equal(g.viewPlayer(b, a).cards, null);
+  g.act(a, 'play', ['3s']);
+  assert.equal(g.phase, 'done');
+  assert.deepEqual(g.viewPlayer(b, a).cards, ['4s', '2h']);
+});

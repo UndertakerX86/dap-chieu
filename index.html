@@ -37,16 +37,16 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 button, input { font: inherit; color: inherit; }
 button {
   min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 9px; font-weight: 600; cursor: pointer; touch-action: manipulation;
-  background: var(--raise); transition: background-color .15s, border-color .15s, color .15s;
+  background: var(--raise); transition: background-color .15s, border-color .15s, color .15s; -webkit-tap-highlight-color: transparent;
 }
-button:hover { background: #33283a; border-color: #5b4c5e; }
+@media (hover: hover) { button:where(:not(.card)):hover { background: #33283a; border-color: #5b4c5e; } }
 button:active { transform: translateY(1px); }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 2px solid var(--shell); outline-offset: 3px; }
 .red { background: var(--son); border-color: #cf4a60; color: #fff; }
-.red:hover { background: #bd2540; border-color: #e6697d; }
+@media (hover: hover) { .red:hover { background: #bd2540; border-color: #e6697d; } }
 .green { background: var(--jade); border-color: #2f8d78; color: #fff; }
-.green:hover { background: #1a7461; border-color: #45a892; }
+@media (hover: hover) { .green:hover { background: #1a7461; border-color: #45a892; } }
 .armed, .armed:hover { background: var(--warn); border-color: var(--warn); color: #2a0508; }
 .link { padding: 0; border: 0; background: none; color: var(--dim); font-weight: 500; text-decoration: underline; text-decoration-color: #ffffff40; text-underline-offset: 5px; }
 .link:hover { background: none; color: var(--text); }
@@ -68,12 +68,12 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #authGo { min-height: 50px; }
 .games { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .games button { display: grid; justify-items: start; padding: 14px 16px 14px; text-align: left; font-size: 18px; background: var(--panel); }
-.games button:hover { background: #1e181f; border-color: var(--shell); }
+@media (hover: hover) { .games button:hover { background: #1e181f; border-color: var(--shell); } }
 .games small { font-size: 14px; font-weight: 400; color: var(--dim); }
 .games .top { justify-self: stretch; height: 124px; margin: 6px 0 16px; --cw: 34px; }
 .games .top::before { box-shadow: inset 0 1px 0 #ffffff59, inset 0 -6px 12px #000c, 0 5px 10px #000a; }
 .games .top > .card, .games .stack { position: absolute; z-index: 1; left: var(--x); top: var(--y); transform: translate(-50%, -50%) rotate(var(--turn)); transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
-.games button:hover .top > .card:not(.back) { transform: translate(-50%, -66%) rotate(var(--turn)); }
+@media (hover: hover) { .games button:hover .top > .card:not(.back) { transform: translate(-50%, -66%) rotate(var(--turn)); } }
 .games .card .full { display: none; } .games .card .mini { display: block; }
 .games .card.back { width: 22px; }
 .games .chip { width: 20px; height: 15px; } .games .chip + .chip { margin-bottom: -12px; }
@@ -169,6 +169,11 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 .card.slot { background: none; box-shadow: inset 0 0 0 1.5px #ffffff2b; }
 .card.count { display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 22px; text-shadow: 0 1px 4px #000; }
 .card.new { animation: drop .32s cubic-bezier(.16, 1, .3, 1); }
+.card.deal { animation: deal .3s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: calc(var(--i) * 55ms); }
+@keyframes deal { from { transform: translateY(-46vh) rotate(-30deg); opacity: 0; } }
+/* What the others were left with, turned over at the end of a hand */
+.seat .hand.shown { position: absolute; z-index: 3; top: calc(100% + 6px); left: 50%; width: 156px; height: auto; margin: 0; transform: translateX(-50%); flex-wrap: wrap; gap: 3px 0; --cw: 34px; visibility: visible; }
+.seat .hand.shown .card { margin-inline: 0 -14px; } .seat .hand.shown { padding-right: 14px; }
 @keyframes drop { from { transform: translateY(-70px) rotate(-9deg); opacity: 0; } }
 .many .card + .card { margin-left: calc(var(--cw) * -.52); }
 #boardPos.many { gap: 0; }
@@ -193,7 +198,7 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #doors.taixiu button { overflow: hidden; min-height: 132px; border: 3px solid #e3a728; border-radius: 16px; background: radial-gradient(ellipse at 50% 0, #e02a48, #7a0a22 70%, #4a0414); box-shadow: inset 0 0 0 2px #5c2c02, inset 0 0 26px #ff9d3a66, 0 0 16px #ffb52e59; }
 #doors.taixiu button:nth-child(2) { background: radial-gradient(ellipse at 50% 0, #9b3be0, #45108a 70%, #25064f); }
 #doors.taixiu button:nth-child(3) { background: radial-gradient(ellipse at 50% 0, #2a7fe0, #0b3a86 70%, #051d4a); }
-#doors.taixiu button:hover:enabled { filter: brightness(1.18); }
+@media (hover: hover) { #doors.taixiu button:hover:enabled { filter: brightness(1.18); } }
 #doors.taixiu button::before { content: ''; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(100deg, #0000, #ffffff59, #0000); animation: sheen 3.6s ease-in-out infinite; }
 #doors.taixiu button:nth-child(2)::before { animation-delay: .5s; } #doors.taixiu button:nth-child(3)::before { animation-delay: 1s; }
 @keyframes sheen { 45%, to { left: 130%; } }
@@ -208,6 +213,12 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 @keyframes run { to { transform: translateX(-100%); } }
 .coin { position: absolute; z-index: 4; left: 50%; top: 40%; width: 24px; height: 24px; border-radius: 50%; pointer-events: none; border: 3px solid #b87708; background: radial-gradient(circle at 35% 30%, #fffbd6, #ffd23f 50%, #d18d0c); animation: fly var(--t) cubic-bezier(.2, .6, .5, 1) var(--d) both; }
 @keyframes fly { 0% { transform: scale(.2); opacity: 0; } 12% { opacity: 1; } 45% { transform: translate(var(--dx), var(--up)) rotateY(540deg); } 100% { transform: translate(calc(var(--dx) * 1.35), 420px) rotateY(1440deg); opacity: 0; } }
+
+#sure { width: min(420px, calc(100vw - 32px)); margin: auto; padding: 26px 24px 22px; border: 1px solid #5b4c5e; border-radius: 16px; color: var(--text); background: var(--panel); text-align: center; box-shadow: 0 24px 70px #000c; }
+#sure::backdrop { background: #0b090cd0; }
+#sure h2 { margin: 14px 0 6px; font-size: 24px; } #sure p { color: var(--dim); text-wrap: balance; }
+#sure .art { display: flex; justify-content: center; gap: 8px; --cw: 44px; } #sure .art .thing { width: 52px; } #sure .art .card .full { display: none; } #sure .art .card .mini { display: block; }
+#sure form { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 22px; } #sure button { min-height: 50px; }
 
 /* ---- welcome ---- */
 #welcome { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; overflow: hidden; cursor: pointer; background: radial-gradient(ellipse at 50% 42%, #7c1230, #2c0414 58%, #0b090c); transition: opacity .45s, transform .45s; }
@@ -241,7 +252,7 @@ h1 { font: 400 clamp(54px, 8.2vw, 96px)/1.12 Prata, serif; letter-spacing: -.02e
 #doors.taixiu { grid-template-columns: 1fr .8fr 1fr; } #doors.xocdia { grid-template-columns: repeat(4, 1fr); } #doors.baucua { grid-template-columns: repeat(3, 1fr); }
 #doors.xocdia button:nth-child(-n+2) { grid-column: span 2; }
 #doors button { position: relative; min-width: 0; min-height: 62px; padding: 7px 8px; display: grid; justify-items: center; align-content: center; gap: 1px; line-height: 1.25; background: radial-gradient(ellipse at 50% 0, #2c3a6e, #171f45); border-color: #4a5a94; }
-#doors:not(.taixiu) button:hover:enabled { background: radial-gradient(ellipse at 50% 0, #384a8a, #1d2856); border-color: #7f90cf; }
+@media (hover: hover) { #doors:not(.taixiu) button:hover:enabled { background: radial-gradient(ellipse at 50% 0, #384a8a, #1d2856); border-color: #7f90cf; } }
 #doors button:disabled { opacity: 1; }
 #doors b { font-weight: 600; } #doors small { font-size: 13px; font-weight: 400; color: #c3c9e2; text-wrap: balance; }
 #doors.baucua button { grid-template-columns: auto 1fr; justify-items: start; column-gap: 12px; } #doors.baucua .thing { grid-row: 1 / 4; width: 50px; } #doors.baucua small { min-height: 1.25em; white-space: nowrap; }
@@ -279,9 +290,9 @@ body.busy #act button { opacity: .6; pointer-events: none; }
 #sound { padding: 8px 11px; display: grid; place-items: center; } #sound svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #sound[aria-pressed=false] .on, #sound[aria-pressed=true] .mute { display: none; }
 #mine { display: flex; justify-content: center; flex: 1; --cw: 78px; }
-#mine .card { transition: transform .16s cubic-bezier(.16, 1, .3, 1); }
+#mine .card { transition: none; }
 #mine .card + .card { margin-left: -31px; }
-#mine .card[aria-pressed=true] { transform: translateY(-16px); box-shadow: 0 0 0 3px var(--shell), 0 8px 14px #000b; }
+#mine .card[aria-pressed=true] { transform: translateY(-20px); }
 .tl #act { flex: 0 0 230px; justify-items: stretch; }
 #toast { position: fixed; inset: 64px 0 auto; width: fit-content; max-width: calc(100% - 32px); margin: 0 auto; padding: 11px 18px; border: 0; border-radius: 9px; background: var(--shell); color: #1d141c; font-weight: 600; z-index: 5; box-shadow: 0 12px 30px #000b; }
 
@@ -301,7 +312,7 @@ body.busy #act button { opacity: .6; pointer-events: none; }
 #floor { overflow: auto; padding: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 28px; align-content: start; background: radial-gradient(#ffffff0d 1px, #0000 1.5px) 0 0 / 28px 28px local; }
 .empty { grid-column: 1 / -1; max-width: 46ch; color: var(--dim); }
 .tile { display: grid; gap: 14px; padding: 16px; text-align: left; font-weight: 400; background: #0000; border: 1px solid #0000; border-radius: 14px; }
-.tile:hover { background: #ffffff0a; border-color: var(--line); }
+@media (hover: hover) { .tile:hover { background: #ffffff0a; border-color: var(--line); } }
 .tile[aria-pressed=true] { background: var(--panel); border-color: var(--shell); }
 .tile .plan { position: relative; display: block; aspect-ratio: 16 / 9; }
 .tile .top { position: absolute; inset: 13% 9%; }
@@ -376,6 +387,7 @@ th:last-child { text-align: right; }
   .seat { width: 96px; }
   .seat .hand { height: 40px; --cw: 36px; margin-bottom: -10px; }
   .card.count { place-items: start center; font-size: 18px; }
+  .seat .hand.shown { width: 112px; margin: 0; height: auto; --cw: 26px; } .seat .hand.shown .card { margin-inline: 0 -12px; }
   .plate { display: block; padding: 4px 7px 6px; text-align: center; }
   .turn .plate { padding: 3px 6px 5px; }
   .plate .face { display: none; }
@@ -403,7 +415,7 @@ th:last-child { text-align: right; }
   .tl#dock > div { flex-flow: row wrap; align-items: center; gap: 12px 10px; }
   #mine { order: -1; flex: 0 0 100%; flex-wrap: wrap; gap: 8px 4px; --cw: min(62px, calc((100vw - 48px) / 7), 9dvh); padding-inline: max(0px, calc((100% - 7 * var(--cw) - 26px) / 2)); }
   #mine .card + .card { margin-left: 0; }
-  #mine .card[aria-pressed=true] { transform: translateY(-6px); }
+  #mine .card[aria-pressed=true] { transform: translateY(-11px); }
   .tl #me { flex: 0 0 118px; } .tl #me .plate { width: 118px; }
   .tl #act { flex: 1; }
   #throws { grid-template-columns: repeat(3, 1fr); gap: 6px; } #throws #hint { grid-column: auto; order: 0; min-height: 50px; }
@@ -535,6 +547,14 @@ th:last-child { text-align: right; }
   </div></footer>
 </main>
 
+<dialog id="sure" aria-labelledby="sureTitle">
+  <div class="art" id="sureArt" aria-hidden="true"></div>
+  <h2 id="sureTitle"></h2>
+  <p id="sureHow"></p>
+  <p id="sureChips"></p>
+  <form method="dialog"><button value="">Thôi</button><button class="red" value="yes" autofocus>Mở bàn</button></form>
+</dialog>
+
 <dialog id="control" aria-labelledby="controlTitle">
   <header>
     <h2 id="controlTitle">Phòng điều khiển</h2>
@@ -656,6 +676,19 @@ $('authForm').onsubmit = async e => {
   } catch (err) { $('doorError').textContent = err.message; }
   $('authGo').disabled = false;
 };
+// Asks before a table is opened. Closing the box in any other way means no.
+const ART = { tienlen: ['2s', '2d', '2h'], poker: ['As', 'Ah'], taixiu: [5, 1, 6], xocdia: [1, 0, 1, 1], baucua: [0, 1, 3] };
+function sure(kind) {
+  const box = $('sure');
+  $('sureArt').replaceChildren(...ART[kind].map(x => isDice(kind) ? thing(kind, x) : card(x)));
+  $('sureTitle').textContent = `Mở bàn ${GAMES[kind]}?`;
+  $('sureHow').textContent = `${HOW[kind]}. Bàn cho ${isDice(kind) ? '1 đến 8' : kind === 'poker' ? '2 đến 8' : '2 đến 4'} người.`;
+  $('sureChips').textContent = `Chơi bằng chip trong tài khoản, bạn đang có ${fmt(user.chips)}.`;
+  box.returnValue = '';
+  box.showModal();
+  return new Promise(done => box.onclose = () => done(box.returnValue === 'yes'));
+}
+$('sure').onclick = e => { if (e.target === $('sure')) $('sure').close(''); }; // a press outside the box
 $('lobbyForm').onsubmit = async e => {
   e.preventDefault();
   // Enter picks the first button, but someone typing a code wants to join.
@@ -663,7 +696,10 @@ $('lobbyForm').onsubmit = async e => {
   if (want === 'resume') room = user.room;
   if (want === 'join') room = $('code').value.trim().toUpperCase();
   try {
-    if (want in GAMES) ({ room } = await api('create', { game: want }));
+    if (want in GAMES) {
+      if (!await sure(want)) return;
+      ({ room } = await api('create', { game: want }));
+    }
     await enter();
   } catch (err) { $('doorError').textContent = err.message; }
 };
@@ -1030,6 +1066,7 @@ function knock(pitch, at = 0, length = .07, volume = .5) {
 }
 const SOUNDS = {
   card: () => knock(1500),
+  deal: () => { for (let i = 0; i < 13; i++) knock(1700 + Math.random() * 500, i * .055, .045, .3); },
   chip: () => { knock(4200, 0, .05); knock(5200, .05, .04); },
   turn: () => { tone(660); tone(880, .12, .35); },
   tick: () => tone(1250, 0, .06, .08),
@@ -1189,6 +1226,7 @@ const flags = p => (p.out ? ' out' : '') + (S.turn === p.id ? ' turn' : '') + ((
 function hand(p) {
   if (isDice(S.kind)) return '';
   if (S.kind === 'poker') return el('hand', ...(p.dealt ? p.cards ?? [null, null] : []).map(c => card(c)));
+  if (S.phase === 'done' && p.cards?.length) { const e = el('hand shown', ...p.cards.map(c => card(c))); e.setAttribute('aria-label', 'Bài còn lại'); return e; }
   const back = card(null);
   back.classList.add('count');
   back.textContent = p.count;
@@ -1233,6 +1271,9 @@ function render() {
     ...S.players.filter(p => p.bet && !dice).map(p => el('bet at num ' + (p === me ? 'me' : SLOTS[others.length][others.indexOf(p)]), chipStack(p.bet), fmt(p.bet))));
   $('me').className = flags(me);
   $('me').replaceChildren(...(S.kind === 'poker' && me.dealt ? [hand(me)] : []), plate(me));
+  const held = S.kind === 'poker' && me.dealt ? me.cards.join() : '';
+  if (held && held !== $('me').dataset.cards) $('me').querySelectorAll('.card').forEach((c, i) => { c.classList.add('deal'); c.style.setProperty('--i', i * 3); });
+  $('me').dataset.cards = held;
   $('start').hidden = !S.canStart;
   $('boardPos').hidden = S.phase === 'idle';
   $('mine').hidden = !tl;
@@ -1283,9 +1324,12 @@ function tienLen(me, myTurn) {
 
   for (const c of picked) if (!me.cards.includes(c)) picked.delete(c);
   if ($('mine').dataset.cards !== me.cards.join()) {
+    const old = ($('mine').dataset.cards || '').split(','), fresh = me.cards.some(c => !old.includes(c)); // a new deal, not cards played
     $('mine').dataset.cards = me.cards.join();
-    $('mine').replaceChildren(...me.cards.map(c => {
+    if (fresh) play('deal');
+    $('mine').replaceChildren(...me.cards.map((c, i) => {
       const b = card(c, 'button');
+      if (fresh) { b.classList.add('deal'); b.style.setProperty('--i', i); }
       b.setAttribute('aria-pressed', picked.has(c));
       b.onclick = () => {
         if (S.players.find(p => p.id === S.you).sitOut) send('back'); // touching a card means they are here

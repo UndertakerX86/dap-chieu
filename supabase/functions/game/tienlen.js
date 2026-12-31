@@ -207,6 +207,7 @@ export class TienLen extends Table {
     };
   }
   viewPlayer(p, me) {
-    return { count: p.cards.length, cards: p === me ? p.cards : null, place: p.place, dealt: this.dealt.includes(p), out: p.passed || p.left };
+    // Once the hand is over everyone turns over what they were left with.
+    return { count: p.cards.length, cards: p === me || this.phase === 'done' ? p.cards : null, place: p.place, dealt: this.dealt.includes(p), out: p.passed || p.left };
   }
 }
