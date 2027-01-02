@@ -75,7 +75,7 @@ label { display: grid; gap: 6px; font-weight: 500; }
 h1 { font: 400 clamp(54px, 7.4vw, 92px)/1.16 var(--serif); letter-spacing: -.02em; }
 #hello { margin: 8px 0 26px; max-width: 42ch; font-size: 18px; color: var(--dim); text-wrap: pretty; }
 #purse { display: flex; align-items: center; gap: 14px; margin: 14px 0 22px; } #purse .face { width: 52px; height: 52px; font: 400 23px/1 var(--serif); }
-#purse b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; } #purse .num { font-size: 22px; font-weight: 600; color: var(--shell); line-height: 1.25; }
+#purse b { display: block; font-size: 17px; font-weight: 600; line-height: 1.3; } #purse .num { font-size: 22px; font-weight: 600; color: var(--shell); line-height: 1.25; } #purse small { display: block; margin-top: 2px; font-size: 14px; color: var(--dim); }
 .in h1 { font-size: clamp(44px, 5vw, 64px); }
 .coinage::before { content: ''; display: inline-block; width: .72em; height: .72em; margin-right: .36em; border-radius: 50%; vertical-align: -.04em; background: radial-gradient(circle at 35% 30%, #fff6d8, #e2ba6c 45%, #97671f); box-shadow: inset 0 0 0 1px #7c5218; }
 #door form { display: grid; gap: 18px; }
@@ -680,6 +680,23 @@ async function send(type, more) {
 }
 
 // ---- door ----
+// The database gives everyone chips every two hours (see the gift migration); the page only has to know when.
+const GIFT = { chips: 10_000, every: 2 * 3600_000 };
+const nextGift = () => Math.ceil(Date.now() / GIFT.every) * GIFT.every;
+const giftTime = () => new Date(nextGift()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+let giftAt = nextGift();
+setInterval(async () => {
+  if (Date.now() < giftAt + 4000) return; // a few seconds for the database to hand them out
+  giftAt = nextGift();
+  if (!user) return;
+  toast(`Mọi người vừa được cộng ${fmt(GIFT.chips)} chip`);
+  play('win');
+  await new Promise(done => setTimeout(done, Math.random() * 3000)); // not everybody in the same instant
+  try { user = await api('me'); drawPurse(); } catch {} // the lobby shows the old number until the next visit
+}, 2000);
+function drawPurse() {
+  $('purse').replaceChildren(avatar(user.name), el('', text('b', user.name), text('span', fmt(user.chips), 'num coinage'), text('small', `Cộng ${fmt(GIFT.chips)} chip lúc ${giftTime()}`)));
+}
 let registering = !localStorage.tc_known;
 function showDoor(error = '') {
   $('room').hidden = true;
@@ -691,7 +708,7 @@ function showDoor(error = '') {
   $('door').className = user ? 'in' : '';
   $('resume').hidden = true;
   if (user) {
-    $('purse').replaceChildren(avatar(user.name), el('', text('b', user.name), text('span', fmt(user.chips), 'num coinage')));
+    drawPurse();
     $('resume').hidden = !user.room;
     $('resume').textContent = `Quay lại bàn ${user.room}`;
     $('code').value = room === user.room ? '' : room;
@@ -1336,7 +1353,7 @@ function render() {
   const broke = !me.stack && S.phase !== 'done' && !(dice ? me.bet : inHand && me.dealt && (tl ? me.count : !me.out));
   $('back').hidden = !me.sitOut || S.paused;
   $('wait').hidden = myTurn && !S.options.onlyChop || dice && S.phase !== 'idle' && !S.paused && !me.sitOut && !broke;
-  $('wait').textContent = S.paused ? 'Admin đang tạm dừng bàn' : me.sitOut ? dice ? 'Bạn đang nghỉ' : 'Bạn hết giờ nên đang được cho nghỉ' : broke ? 'Bạn đã hết chip, nhờ admin cộng thêm'
+  $('wait').textContent = S.paused ? 'Admin đang tạm dừng bàn' : me.sitOut ? dice ? 'Bạn đang nghỉ' : 'Bạn hết giờ nên đang được cho nghỉ' : broke ? `Bạn đã hết chip, lúc ${giftTime()} được cộng ${fmt(GIFT.chips)}`
     : myTurn ? 'Bạn có thể chặt bằng 4 đôi thông'
     : inHand && !me.dealt ? 'Bạn sẽ được chia bài ở ván sau'
     : S.turn ? `Đang chờ ${nameOf(S.turn)}` : S.phase === 'runout' ? 'Tất tay, lật bài chung'
