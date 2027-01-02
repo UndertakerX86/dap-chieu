@@ -680,8 +680,8 @@ async function send(type, more) {
 }
 
 // ---- door ----
-// The database gives everyone chips every two hours (see the gift migration); the page only has to know when.
-const GIFT = { chips: 10_000, every: 2 * 3600_000 };
+// Every two hours the database tops everyone up, to 100,000 at most (see the gift migrations); the page only has to know when.
+const GIFT = { chips: 10_000, upTo: 100_000, every: 2 * 3600_000 };
 const nextGift = () => Math.ceil(Date.now() / GIFT.every) * GIFT.every;
 const giftTime = () => new Date(nextGift()).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 let giftAt = nextGift();
@@ -689,13 +689,17 @@ setInterval(async () => {
   if (Date.now() < giftAt + 4000) return; // a few seconds for the database to hand them out
   giftAt = nextGift();
   if (!user) return;
-  toast(`Mọi người vừa được cộng ${fmt(GIFT.chips)} chip`);
-  play('win');
   await new Promise(done => setTimeout(done, Math.random() * 3000)); // not everybody in the same instant
-  try { user = await api('me'); drawPurse(); } catch {} // the lobby shows the old number until the next visit
+  const had = user.chips;
+  try { user = await api('me'); } catch { return; } // the lobby shows the old number until the next visit
+  drawPurse();
+  if (user.chips > GIFT.upTo || user.chips === GIFT.upTo && had >= GIFT.upTo) return;
+  toast('Bạn vừa được cộng chip');
+  play('win');
 }, 2000);
 function drawPurse() {
-  $('purse').replaceChildren(avatar(user.name), el('', text('b', user.name), text('span', fmt(user.chips), 'num coinage'), text('small', `Cộng ${fmt(GIFT.chips)} chip lúc ${giftTime()}`)));
+  $('purse').replaceChildren(avatar(user.name), el('', text('b', user.name), text('span', fmt(user.chips), 'num coinage'), text('small', user.chips < GIFT.upTo
+    ? `Cộng ${fmt(Math.min(GIFT.chips, GIFT.upTo - user.chips))} chip lúc ${giftTime()}` : `Dưới ${fmt(GIFT.upTo)} chip sẽ được cộng thêm mỗi 2 tiếng`)));
 }
 let registering = !localStorage.tc_known;
 function showDoor(error = '') {
